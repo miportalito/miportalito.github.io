@@ -2,7 +2,7 @@
 // Estilo belén de papel: todo son recortables dibujados en plano, con reborde blanco, de pie sobre el papel.
 import * as THREE from '../vendor/three.js';
 import { nuevoRegalo, regaloOro, regaloIncienso, regaloMirra, nuevoBuzon, nuevoSobre } from './cofres.js';
-import { MEDIDAS, LUCES, CENTRO_ESTRELLA } from './papel.js';
+import { MEDIDAS, LUCES, CENTRO_ESTRELLA, PUNTOS } from './papel.js';
 import { cartaPapel } from './papel3d.js';
 
 const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -150,6 +150,16 @@ function recortable(n, alto, { mira = 1, sombra = true, gira = 0.5, fieltro = 0.
   papeles.push(c.g);
   return c.g;
 }
+/** una pieza suelta de un recortable (el farolillo, la cola del perro): va en su mismo lienzo y gira sujeta por un punto.
+ *  dz > 0, por delante de la figura; dz < 0, por detrás */
+function piezaSuelta(padre, n, dz) {
+  const u = padre.userData, [fx, fy] = PUNTOS[n];
+  const c = cartaPapel(texPapel(n), u.ancho, u.alto, { sombra: true, suelo: false });
+  const eje = new THREE.Group(); eje.position.set((fx - 0.5) * u.ancho, (1 - fy) * u.alto, dz);
+  c.g.position.set(-eje.position.x, -eje.position.y, 0);
+  eje.add(c.g); u.carta.add(eje);
+  return eje;
+}
 function bomb() {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: brilloTex(255, 222, 150), color: '#ffd68a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8 }));
   return s;
@@ -264,6 +274,19 @@ export function crearEscena(canvas) {
   const PASTORA = [3.15, 4.25];
   const pastora = recortable('pastorcilla', 1.22, { mira: -1 });
   pastora.position.set(PASTORA[0], altura(...PASTORA), PASTORA[1]); mundo.add(pastora);
+  // otro pastorcillo, que alumbra el camino con su farolillo, y su perro, que no se separa de él
+  const PASTOR2 = [-3.55, 3.75], PERRO = [-2.9, 4.15];
+  const pastor2 = recortable('pastorcillo-farol', 1.3, { mira: -1 });
+  pastor2.position.set(PASTOR2[0], altura(...PASTOR2), PASTOR2[1]); mundo.add(pastor2);
+  const farol = piezaSuelta(pastor2, 'farolillo', 0.035);
+  {   // la luz del farolillo, que se mueve con él
+    const [fx, fy, lx, ly] = PUNTOS.farolillo, u = pastor2.userData;
+    const luz = bomb(); luz.scale.setScalar(0.42); luz.material.opacity = 0.75;
+    luz.position.set((lx - fx) * u.ancho, (fy - ly) * u.alto, 0.03); farol.add(luz); farol.userData.luz = luz;
+  }
+  const perro = recortable('perro', 0.64, { mira: -1 });
+  perro.position.set(PERRO[0], altura(...PERRO), PERRO[1]); mundo.add(perro);
+  const cola = piezaSuelta(perro, 'perro-cola', -0.045);
 
   // ---------- los Reyes y su camino ----------
   const camino = new THREE.CatmullRomCurve3([
@@ -339,6 +362,7 @@ export function crearEscena(canvas) {
       if (Math.hypot(x - BUZON[0], z - BUZON[1]) < 1.1) continue;  // el buzón
       if (Math.hypot(x - PASTOR[0], z - PASTOR[1]) < 0.9) continue; // el pastorcillo
       if (Math.hypot(x - PASTORA[0], z - PASTORA[1]) < 0.9) continue; // la pastorcilla
+      if (Math.hypot(x - PASTOR2[0], z - PASTOR2[1]) < 0.9 || Math.hypot(x - PERRO[0], z - PERRO[1]) < 0.75) continue; // el del farol y su perro
       if (enZonaOveja(x, z)) continue;
       const h0 = altura(x, z);                                      // que no caiga en el borde de una cartulina
       if ([[0.38, 0], [-0.38, 0], [0, 0.38], [0, -0.38]].some(([a, b]) => Math.abs(altura(x + a, z + b) - h0) > 0.01)) continue;
@@ -471,7 +495,7 @@ export function crearEscena(canvas) {
   /** un empujoncito: la cartulina se va hacia atrás y vuelve, bamboleándose */
   function empuja(o, fuerza = 1) {
     const u = o.userData; u.empuje = { t0: tAhora, f: fuerza * (0.9 + Math.random() * 0.2), lado: Math.random() < 0.5 ? -1 : 1 };
-    if (/^oveja/.test(u.n) && u.paseo) u.brinco = tAhora;
+    if ((/^oveja/.test(u.n) && u.paseo) || u.n === 'perro') u.brinco = tAhora;
     const en = f => haciaCamara(mundoPos(o).add(V3(0, (u.alto || 1) * f, 0)), 0.35);      // delante de la cartulina
     if (u.n === 'estrella') destellos(mundoPos(o).add(V3(0, 0.6, 0)), 30);
     else if (u.n === 'maria' || u.n === 'jose' || u.n === 'nino') {
@@ -480,6 +504,11 @@ export function crearEscena(canvas) {
     }
     else if (u.n === 'melchor' || u.n === 'gaspar' || u.n === 'baltasar') destellos(en(0.6), 22, { colores: ['#ffffff', '#fffaf0', '#fff3dc'] });
     else if (u.n === 'pastorcilla') destellos(en(0.5), 12, { colores: ['#f4d08a', '#ffffff'], suave: true });
+    else if (u.n === 'pastorcillo-farol') {   // el farolillo se aviva
+      const l = haciaCamara(farol.userData.luz.getWorldPosition(V3(0, 0, 0)), 0.2);
+      resplandor(l, 1.3); destellos(l, 10, { colores: ['#ffe08a', '#fff3c4', '#f2a33a'], suave: true });
+    }
+    else if (u.n === 'perro') destellos(en(0.7), 5, { colores: ['#ffffff', '#f4d08a'] });
     else destellos(en(0.9), 6);
   }
   function objetoEn(ev) {
@@ -636,6 +665,17 @@ export function crearEscena(canvas) {
         o.userData.tan = V3(-Math.sin(a) * Math.sign(p.v), 0, Math.cos(a) * 0.7 * Math.sign(p.v));
         o.userData.carta.rotation.z = Math.sin(paso) * 0.035;
       });
+      {   // el farolillo se mece, y más si empujas al pastorcillo; su luz titila
+        const e = pastor2.userData.empuje, k = e ? t - e.t0 : 9;
+        farol.rotation.z = Math.sin(t * 1.5) * 0.08 + (k < 3 ? 0.45 * Math.exp(-1.6 * k) * Math.sin(k * 6.5) : 0);
+        const l = farol.userData.luz; l.material.opacity = 0.62 + Math.sin(t * 7.3) * 0.06 + Math.sin(t * 12.1) * 0.05;
+      }
+      {   // el perro menea la cola; si lo tocas, da un saltito y la menea como loco
+        const br = perro.userData.brinco != null ? t - perro.userData.brinco : 9;
+        cola.rotation.z = br < 2.2 ? Math.sin(t * 22) * 0.5 : Math.sin(t * 4) * 0.2;
+        const salto = br < 0.5 ? Math.sin(br / 0.5 * Math.PI) * 0.32 : br < 0.85 ? Math.sin((br - 0.5) / 0.35 * Math.PI) * 0.1 : 0;
+        perro.userData.carta.position.y = salto;
+      }
       const andando = sCaravana < 1;
       caravana.forEach((c, i) => {
         const f = t * 4.2 + i * 1.3;

@@ -95,7 +95,8 @@ function vigilaHistorial() {
     const u = new URL(a.getAttribute('href'), location.href);
     if (u.origin !== location.origin || u.pathname !== location.pathname) return;   // legal.html y webs de fuera, como siempre
     e.preventDefault();
-    navega(u.href);
+    const crear = a.hasAttribute('data-crear');     // «Abre tu portal»: a la portada, con la ventana de crear ya abierta
+    navega(u.href).then(() => { if (crear) abreCrear(); });
   });
 }
 document.addEventListener('click', e => {
@@ -239,8 +240,9 @@ function portada() {
     .map(m => `<a href="${esc(enlacePortal(m.codigo))}">Portal de ${esc(m.nombre)}</a>`).join('');
 }
 
+function abreCrear() { pintaAbreNuevo(); abre('#m-crear'); setTimeout(() => $('#i-nombre').focus(), 80); }
 function preparaFormularios() {
-  $('#b-crear').addEventListener('click', () => { pintaAbreNuevo(); abre('#m-crear'); setTimeout(() => $('#i-nombre').focus(), 80); });
+  $('#b-crear').addEventListener('click', abreCrear);
   $('#i-nombre').addEventListener('input', e => { $('#v-nombre').textContent = 'Portal de ' + (e.target.value.trim() || 'Lucía'); });
   const acepto = $('#i-acepto');
   acepto.addEventListener('invalid', () => acepto.setCustomValidity('Marca la casilla para abrir tu portal'));
@@ -416,6 +418,7 @@ function actualizaPortal(primera = false) {
   const bReg = $('#b-regalar'), bInv = $('#b-invitar'), bCof = $('#b-cofre');
   bInv.hidden = !p.dueno || abierto;
   bCof.hidden = abierto || !!p.dueno;
+  $('#b-propio').hidden = !!p.dueno;      // quien llega por un enlace también puede abrir el suyo
   if (abierto) {
     bReg.hidden = p.dueno;
     bReg.classList.remove('claro');
@@ -640,7 +643,8 @@ const FRASES = {
   oveja: ['Beee', '¡Beee!', 'Beee, beee'],
   'oveja-tumbada': ['Beee… zzz', 'Zzz…'],
   pastorcillo: ['Beee', 'Beee…'],        // el que bala es el corderito que lleva en brazos
-  camello: ['Grrrumf', 'Brrrf… grumf', 'Fffff…']
+  camello: ['Grrrumf', 'Brrrf… grumf', 'Fffff…'],
+  perro: ['¡Guau!', '¡Guau, guau!', 'Guau… ¡guau!']
 };
 const vecesDicho = {};
 function bocadillo(n, e) {
@@ -841,7 +845,7 @@ async function enviaRegalo() {
       ? `Tu carta ya está en el buzón real. ${esc(p.nombre)} la leerá el ${esc(fechaLarga(Date.parse(p.abre)))}.`
       : `Tu cofre ya está junto al pesebre. ${esc(p.nombre)} lo abrirá el ${esc(fechaLarga(Date.parse(p.abre)))}.`, { magia: true }), carta ? 1500 : 900);
     if (!p.dueno && !misPortales().some(m => !!m.demo === DEMO)) {
-      setTimeout(() => aviso(`¿Y tú? <a href="${esc(urlCon())}">Abre tu propio portal</a>`, { ms: 9000 }), 5600);
+      setTimeout(() => aviso(`¿Y tú? <a href="${esc(urlCon())}" data-crear>Abre tu propio portal</a>`, { ms: 9000 }), 5600);
     }
   } catch (x) { muestraError('#e-fase3', x.message); }
   b.disabled = false; b.textContent = carta ? 'Echarla al buzón' : 'Dejarlo en el portal';

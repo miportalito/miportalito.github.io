@@ -173,6 +173,130 @@ def pastorcilla(alto=520):
     mejillas(D, [(235, 174), (285, 174)], 8, 5)
     return D
 
+CAJA_FAROL = (120, 34, 380, 486)
+MANO_FAROL, LUZ_FAROL = (168, 314), (168, 372)      # de dónde cuelga el farolillo, y el centro de la luz
+
+def farolillo(alto=520):
+    """el farolillo solo, en el mismo lienzo que su pastor (para colgarlo de la mano y que se balancee)"""
+    D = Dib(*CAJA_FAROL, alto, semilla=98)
+    LATON, LATON_O = '#c99a45', '#a57a33'
+    D.pieza(D.arco(168, 324, 9, 180, 360, 3.2), LATON_O, alto=0.2, volumen=0)
+    D.pieza(D.poli([(150, 346), (168, 328), (186, 346)]), LATON, alto=0.6)
+    D.pieza(D.elip(168, 328, 4, 4), LATON_O, alto=0.3)
+    D.pieza(D.poli([(150, 346), (186, 346), (184, 398), (152, 398)]), '#ffe08a', alto=0.5)
+    D.pieza(D.elip(168, 372, 12, 17), '#fff3c4', alto=0.15, volumen=0, grad=0, sil=False)
+    D.pieza(D.blob([(168, 358), (174, 372), (172, 382), (164, 382), (162, 372)]), '#f2a33a', alto=0.2, volumen=0, sil=False)
+    for x in (150, 168, 186):
+        D.pieza(D.linea([(x, 346), (x - (x - 168) * 0.05, 398)], 3, curva=False), LATON_O, alto=0.2, volumen=0, sil=False)
+    D.pieza(D.poli([(146, 396), (190, 396), (188, 406), (148, 406)]), LATON, alto=0.6)
+    return D
+
+def pastor_farol(alto=520, con_farol=True):
+    """otro pastorcillo, sencillo como los de los belenes: la cabeza descubierta con rizos, túnica lisa con cinturón de cuerda,
+    capa de lana parda y un farolillo para alumbrar el camino al portal"""
+    D = Dib(*CAJA_FAROL, alto, semilla=97)
+    TUN, TUN_O, TUN_C = '#8e9a6a', '#77825a', '#a3ae7f'
+    CAPA, CAPA_O, CAPA_C = '#8a6748', '#72543a', '#9e7a58'
+    PELO, PELO_O = '#5e3520', '#4a2917'
+    # la capa, por detrás del cuerpo, cayendo hasta casi los pies
+    D.pieza(D.blob([(214, 200), (306, 200), (326, 250), (338, 330), (344, 420), (300, 430), (220, 430), (178, 420), (184, 330), (196, 250)]), CAPA_O, alto=0.5)
+    # piernas con sandalias
+    for x in (240, 280):
+        D.pieza(D.poli([(x - 10, 396), (x + 10, 396), (x + 9, 460), (x - 9, 460)]), PIEL_S, alto=0.4)
+        D.pieza(D.elip(x + 1, 464, 18, 8), '#6e4a33', alto=0.5)
+        D.pieza(D.linea([(x - 9, 452), (x + 9, 452)], 3.5, curva=False), '#6e4a33', alto=0.2, volumen=0)
+    # túnica lisa
+    tun = D.pieza(D.blob([(230, 204), (290, 204), (308, 232), (316, 300), (322, 360), (326, 406), (288, 414), (232, 414), (194, 406),
+                          (198, 360), (204, 300), (212, 232)]), TUN, alto=0.9)
+    for pts in ([(242, 336), (236, 410)], [(280, 336), (286, 410)]):
+        D.pieza(clip(D.linea(pts, 5), tun), TUN_O, alto=0.2, volumen=0)
+    D.pieza(clip(D.poli([(180, 394), (340, 394), (340, 416), (180, 416)]), tun), TUN_C, alto=0.3)
+    # cinturón de cuerda, con el nudo colgando
+    D.pieza(D.linea([(210, 312), (260, 318), (310, 312)], 5), '#8b5a35', alto=0.3, volumen=0)
+    D.pieza(D.linea([(252, 318), (248, 342), (254, 354)], 3.5), '#8b5a35', alto=0.2, volumen=0)
+    # brazo izquierdo (a la derecha), bajando junto al cuerpo
+    D.pieza(D.blob([(296, 212), (314, 226), (320, 268), (322, 312), (310, 322), (300, 310), (300, 266)]), TUN, alto=0.85)
+    D.pieza(D.elip(314, 322, 11, 10), PIEL, alto=0.95)
+    # brazo derecho (a la izquierda), estirado con el farolillo
+    D.pieza(D.blob([(214, 212), (230, 228), (214, 262), (192, 296), (174, 310), (164, 300), (178, 262), (196, 228)]), TUN, alto=0.85)
+    D.pieza(D.elip(168, 310, 11, 11), PIEL, alto=0.95)
+    # el farolillo va en su propia pieza (farolillo), colgado de esta mano
+    if con_farol:
+        F = farolillo(alto)
+        D.L.rgb = D.L.rgb * (1 - F.L.a[..., None]) + F.L.rgb * F.L.a[..., None]; D.L.a = np.maximum(D.L.a, F.L.a)
+    # los bordes de la capa por delante de los hombros, atada al cuello con un cordón
+    for s_ in (-1, 1):
+        D.pieza(D.blob([(260 + s_ * 18, 198), (260 + s_ * 50, 204), (260 + s_ * 60, 232), (260 + s_ * 52, 250), (260 + s_ * 40, 236), (260 + s_ * 24, 214)]), CAPA, alto=0.8)
+        D.pieza(D.linea([(260 + s_ * 24, 208), (260 + s_ * 46, 222)], 3), CAPA_C, alto=0.05, volumen=0, grad=0, sil=False)
+    D.pieza(D.linea([(246, 206), (260, 212), (274, 206)], 3.5), '#e9dcc0', alto=0.2, volumen=0)
+    # cuello y cabeza, descubierta, con el pelo rizado
+    D.pieza(D.poli([(246, 186), (274, 186), (274, 206), (246, 206)]), PIEL_S, alto=0.3)
+    D.pieza(D.elip(218, 156, 9, 12), PIEL_S, alto=0.5)
+    D.pieza(D.elip(302, 156, 9, 12), PIEL_S, alto=0.5)
+    D.pieza(D.blob([(212, 150), (214, 110), (236, 84), (262, 78), (288, 84), (308, 110), (310, 150), (296, 132), (226, 132)]), PELO_O, alto=0.5)
+    D.pieza(D.blob([(220, 148), (224, 120), (246, 106), (274, 106), (296, 120), (300, 148), (296, 176), (282, 194), (260, 200), (238, 194), (224, 176)]), PIEL, alto=0.9)
+    for cx, cy, r in ((222, 132, 11), (230, 112, 12), (248, 98, 12), (268, 94, 12), (288, 102, 12), (300, 120, 11), (304, 140, 9), (216, 150, 8),
+                      (240, 118, 9), (258, 112, 9), (278, 116, 9)):
+        D.pieza(D.elip(cx, cy, r, r * 0.92), PELO, alto=0.5)
+        D.pieza(D.arco(cx, cy, r * 0.55, 200, 330, 1.8), PELO_O, alto=0.03, volumen=0, grad=0, sil=False)
+    # cara contenta, con la boca abierta de la emoción
+    ojos_abiertos(D, 260, 158, 20, 6)
+    for s_ in (-1, 1): D.rasgo(D.linea([(260 + s_ * 13, 143), (260 + s_ * 21, 140), (260 + s_ * 28, 143)], 2.6), PELO)
+    nariz(D, 260, 172, 4.5)
+    D.pieza(D.blob([(250, 180), (270, 180), (266, 190), (260, 193), (254, 190)]), '#a8524a', alto=0.1, volumen=0, grad=0)
+    D.pieza(D.elip(260, 189, 5, 2.6), '#e88a8a', alto=0.05, volumen=0, grad=0, sil=False)
+    mejillas(D, [(234, 178), (286, 178)], 8, 5)
+    return D
+
+CAJA_PERRO = (30, 24, 280, 300)
+BASE_COLA = (100, 250)            # por donde la cola sale del cuerpo (de ahí menea)
+
+def perro_cola(alto=360):
+    """la cola del perro sola, en el mismo lienzo que el perro, para que menee"""
+    D = Dib(*CAJA_PERRO, alto, semilla=104)
+    D.pieza(D.linea([(104, 252), (72, 234), (62, 200), (76, 178)], 16), '#b5814f', alto=0.5)
+    D.pieza(D.linea([(72, 190), (78, 176)], 14), '#f7f0e4', alto=0.4)
+    return D
+
+def perro(alto=360):
+    """el perro del pastor, sentado, con collar rojo y cascabel, la lengua fuera (la cola va aparte: perro_cola)"""
+    D = Dib(*CAJA_PERRO, alto, semilla=103)
+    PEL, PEL_O, PEL_C = '#b5814f', '#946437', '#c99667'
+    BL, BL_O = '#f7f0e4', '#e6dccb'
+    OREJ = '#7a4e2e'
+    # el anca y la pata de atrás
+    D.pieza(D.elip(120, 232, 52, 44), PEL_O, alto=0.7)
+    D.pieza(D.elip(116, 276, 26, 10), BL, alto=0.6)
+    # cuerpo y pecho blanco
+    cue = D.pieza(D.blob([(124, 128), (196, 126), (214, 170), (214, 236), (200, 278), (132, 280), (118, 236), (114, 170)]), PEL, alto=0.85)
+    D.pieza(clip(D.blob([(138, 140), (184, 140), (196, 190), (186, 250), (136, 250), (128, 190)]), cue), BL, alto=0.5)
+    # patas de delante
+    for x in (146, 184):
+        D.pieza(D.poli([(x - 11, 222), (x + 11, 222), (x + 10, 280), (x - 10, 280)]), BL, alto=0.7)
+        D.pieza(D.elip(x, 282, 15, 9), BL, alto=0.75)
+        for d in (-5, 4): D.pieza(D.linea([(x + d, 278), (x + d, 288)], 1.8, curva=False), BL_O, alto=0.03, volumen=0, grad=0, sil=False)
+    # collar con cascabel
+    D.pieza(D.linea([(128, 150), (165, 158), (202, 150)], 9), '#b4463d', alto=0.35, volumen=0)
+    D.pieza(D.elip(165, 166, 8, 8), '#e0b352', alto=0.5)
+    D.pieza(D.linea([(159, 168), (171, 168)], 1.8, curva=False), '#a57a33', alto=0.03, volumen=0, grad=0, sil=False)
+    # orejas caídas
+    for s_ in (-1, 1):
+        D.pieza(D.blob([(165 + s_ * 40, 50), (165 + s_ * 62, 62), (165 + s_ * 66, 100), (165 + s_ * 56, 122), (165 + s_ * 44, 112), (165 + s_ * 38, 76)]), OREJ, alto=0.6)
+    # cabeza con la mancha blanca y el hocico
+    cab = D.pieza(D.blob([(122, 74), (136, 46), (165, 36), (194, 46), (208, 74), (206, 110), (190, 134), (165, 142), (140, 134), (124, 110)]), PEL, alto=0.9)
+    D.pieza(clip(D.blob([(158, 38), (172, 38), (176, 90), (196, 110), (190, 136), (165, 144), (140, 136), (134, 110), (154, 90)]), cab), BL, alto=0.5)
+    D.pieza(D.elip(165, 116, 26, 18), BL, alto=0.6)
+    D.pieza(D.elip(165, 104, 8, 6), '#3b2a22', alto=0.4)
+    D.pieza(D.elip(162, 102, 2.6, 1.8), '#8a7466', alto=0.05, volumen=0, grad=0, sil=False)
+    D.rasgo(D.linea([(165, 110), (165, 118)], 2.2))
+    D.rasgo(D.arco(157, 118, 8, 20, 150, 2.2, ry=5))
+    D.rasgo(D.arco(173, 118, 8, 30, 160, 2.2, ry=5))
+    D.pieza(D.blob([(158, 124), (172, 124), (174, 136), (165, 142), (156, 136)]), '#e88a8a', alto=0.4)
+    D.pieza(D.linea([(165, 126), (165, 136)], 1.6, curva=False), '#c86a6a', alto=0.03, volumen=0, grad=0, sil=False)
+    ojos_abiertos(D, 165, 84, 22, 5.5)
+    mejillas(D, [(138, 106), (192, 106)], 7, 4.5)
+    return D
+
 if __name__ == '__main__':
-    D = pastorcilla() if 'pastorcilla' in sys.argv else pastorcillo()
+    D = pastorcilla() if 'pastorcilla' in sys.argv else pastor_farol() if 'farol' in sys.argv else perro() if 'perro' in sys.argv else pastorcillo()
     D.imagen(11).save(sys.argv[-1] if len(sys.argv) > 1 and sys.argv[-1].endswith('.png') else 'pastor.png')

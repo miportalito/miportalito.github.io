@@ -37,7 +37,7 @@
 <main id="inicio" class="pantalla" hidden>
   <div class="titular">
     <h1>Cartas de los tuyos<br>para el Día de Reyes.</h1>
-    <p>Abre tu portal de Belén y comparte el enlace: tus amigos te escriben cartas firmadas a mano para el buzón real y, si quieren, te dejan un dibujo o una foto en un cofre. Lo abres todo el 6 de enero.</p>
+    <p>Abre tu portal y comparte el enlace. Tu gente te escribe cartas, y tú las abres el 6 de enero.</p>
   </div>
   <div class="abajo">
     <button class="btn" id="b-crear">Abrir mi portal</button>
@@ -46,11 +46,7 @@
       ¿Ya tienes un portal? <b>Entra con tu código</b>
     </button>
     <div id="mis-portales" class="mios" hidden></div>
-    <a class="cafe" data-kofi target="_blank" rel="noopener" hidden>
-      <svg viewBox="0 0 24 24"><path class="relleno" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
-      ¿Te gusta Portalito? <span>Invítame a un café</span>
-    </a>
-    <nav class="pie-legal" aria-label="Información legal"><a href="legal.html">Privacidad y condiciones</a></nav>
+    <nav class="pie-legal" aria-label="Más"><a class="cafe" data-kofi target="_blank" rel="noopener" hidden>Invítame a un café</a><a href="legal.html">Privacidad y condiciones</a></nav>
   </div>
 </main>
 
@@ -68,11 +64,7 @@
       <button class="btn claro" id="b-cofre" hidden>Dejar un cofre</button>
       <button class="btn" id="b-regalar">Escribir una carta</button>
     </div>
-    <a class="cafe" data-kofi target="_blank" rel="noopener" hidden>
-      <svg viewBox="0 0 24 24"><path class="relleno" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
-      ¿Te gusta Portalito? <span>Invítame a un café</span>
-    </a>
-    <nav class="pie-legal" aria-label="Información legal"><a href="legal.html">Privacidad y condiciones</a></nav>
+    <nav class="pie-legal" aria-label="Más"><a class="propio" id="b-propio" href="./" data-crear hidden>Abre tu propio portal</a><a class="cafe" data-kofi target="_blank" rel="noopener" hidden>Invítame a un café</a><a href="legal.html">Privacidad y condiciones</a></nav>
   </div>
 </section>
 
@@ -81,7 +73,7 @@
     <h1>Este portal no aparece.</h1>
     <p class="texto">Puede que el enlace esté incompleto. Pide que te lo vuelvan a mandar, o abre tu propio portal.</p>
   </div>
-  <div class="abajo"><a class="btn" href="./">Abrir mi portal</a></div>
+  <div class="abajo"><a class="btn" href="./" data-crear>Abrir mi portal</a></div>
 </section>
 
 <!-- Ventanas -->
