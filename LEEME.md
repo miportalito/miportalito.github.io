@@ -6,27 +6,27 @@ Cada persona abre su **Portal de (nombre)**, comparte el enlace y su gente le de
 - o un **dibujo** hecho en la propia app o una **foto** (con una nota corta), guardados en un **cofre de papel**
   que eligen ellos: la forma (cofre, baúl, cofrecito, tesoro, arcón o arqueta), el color, el estampado y los herrajes.
 
-Nadie puede ver lo que hay dentro hasta el **6 de enero** (00:00, hora de Madrid), y solo el dueño del portal.
+Nadie puede ver lo que hay dentro hasta el **6 de enero** (00:00, hora de Madrid), y solo el dueño del Portal.
 
 Sorpresas que nadie sabe hasta que pasan:
 - Los **Reyes Magos** viajan en camello por las dunas siguiendo la estrella: cada día están más cerca y van dejando huellas.
 - **3 de enero**: aparece junto al pesebre un cofre de **oro** de Melchor. **4 de enero**: el **incienso** de Gaspar (echa humito).
   **5 de enero**: la **mirra** de Baltasar. Cada uno trae un dibujo y una carta para el dueño, que se leen el día 6.
   Las cartas se pueden leer en cinco estilos (se elige en la propia carta): un poco de todo, diario del viaje,
-  cada Rey con su carácter, lo que ven en tu portal (cuentan los regalos que había la noche en que pasaron y de quién son,
+  cada Rey con su carácter, lo que ven en tu Portal (cuentan los regalos que había la noche en que pasaron y de quién son,
   sin decir qué hay dentro) o como en el Evangelio.
-- Por la isla de cartulinas pasean unas ovejas, un pastorcillo con su cordero y una pastorcilla con pan y huevos, y sobre el portal brilla la estrella.
+- Por la isla de cartulinas pasean unas ovejas, un pastorcillo con su cordero y una pastorcilla con pan y huevos, y sobre el Portal brilla la estrella.
 - El cielo sigue la **hora de Madrid**: de día sale el sol, al atardecer se pone rosa y de noche hay luna y estrellas.
 - Se puede acercar con la rueda o pellizcando: lo que tienes bajo el dedo se queda ahí, y al alejarte vuelve el encuadre de siempre.
 - Cada figura se puede tocar: recibe un **empujoncito** de papel. Las personas no hablan: brillan (María, José y el Niño dan un
   resplandor cálido, los Reyes echan chispitas blancas, la estrella su lluvia de chispas). Los animales hacen su ruido
   (Muuu, Hiii-aaa, Beee, Grrrumf) y el corderito del pastorcillo bala.
-- **6 de enero**: los Reyes descansan con sus camellos junto al portal y ya se puede abrir todo: cada cofre abierto enseña
+- **6 de enero**: los Reyes descansan con sus camellos junto al Portal y ya se puede abrir todo: cada cofre abierto enseña
   su regalo, y en el buzón se leen las cartas una a una, con su firma.
-- En la portada, los Reyes siguen en el portal hasta el domingo siguiente a Reyes (el Bautismo del Señor). El lunes
-  emprenden el viaje del año que viene. Dentro de cada portal se quedan con los regalos hasta que el portal se borra
+- En la portada, los Reyes siguen en el Portal hasta el domingo siguiente a Reyes (el Bautismo del Señor). El lunes
+  emprenden el viaje del año que viene. Dentro de cada Portal se quedan con los regalos hasta que el Portal se borra
   (90 días después, a primeros de abril).
-- Un portal creado el mismo 6 de enero o después se abre el 6 de enero del año siguiente, y al crearlo se avisa.
+- Un Portal creado el mismo 6 de enero o después se abre el 6 de enero del año siguiente, y al crearlo se avisa.
 
 ## Ponerlo en marcha (una sola vez)
 1. Entra en Supabase → tu proyecto (puede ser uno que ya uses para otra cosa: aquí todo va en tablas `pt_...`) → **SQL Editor → New query**.
@@ -52,7 +52,7 @@ Sorpresas que nadie sabe hasta que pasan:
 
 ### Que Supabase no se duerma
 Los proyectos gratis de Supabase se ponen en pausa tras una semana casi sin uso, y Portalito solo se usa en Navidad.
-La tarea `.github/workflows/despierta.yml` le hace una pregunta pequeñita cada tres días (busca un portal que no existe)
+La tarea `.github/workflows/despierta.yml` le hace una pregunta pequeñita cada tres días (busca un Portal que no existe)
 y, si el repositorio lleva más de 45 días sin cambios, apunta la fecha en `.github/latido.txt` para que GitHub no apague
 la tarea. Funciona sola en cuanto el repositorio está en GitHub; se puede lanzar a mano en *Actions → Despertar Supabase*.
 Si aun así se duerme: entra en supabase.com, abre el proyecto y pulsa **Restore** (tarda unos minutos y no se pierde nada).
@@ -62,8 +62,8 @@ Si `config.js` no tiene URL o clave, la app funciona en **modo prueba**: todo se
 **Antes de lanzar:**
 - Rellena en `config.js` `titular` (tu nombre y apellidos) y `contacto` (un email). Salen en `legal.html` (aviso legal y
   privacidad). Mientras estén vacíos, la página muestra «[RELLENAR: …]». `nif` es opcional: solo se muestra si lo pones.
-- Vuelve a pegar `supabase.sql` en el SQL Editor. Trae `pt_borrar_portal`, para que el dueño borre su portal, y `pt_limpiar`,
-  que borra los portales 90 días después de su Día de Reyes.
+- Vuelve a pegar `supabase.sql` en el SQL Editor. Trae `pt_borrar_portal`, para que el dueño borre su Portal, y `pt_limpiar`,
+  que borra los Portales 90 días después de su Día de Reyes.
 
 ## Probar sin esperar al 6 de enero
 Añade `?demo=1` a la dirección para usar el modo prueba, y `&hoy=AAAA-MM-DD` para simular un día:
@@ -75,37 +75,37 @@ Con `simulador: true` en `config.js` (solo en modo prueba) sale un panel «Prueb
 ## Seguridad y privacidad
 - **Es sorpresa**: hasta el 6 de enero nadie ve qué hay dentro de cada carta o cofre, ni de quién es. Tampoco el dueño:
   la base de datos no devuelve los nombres hasta ese día.
-- No hay registro. Quien crea un portal recibe una **clave de dueño** tipo `ABCD-EFGH`, que se guarda en su navegador.
-  Para entrar desde otro móvil: «¿Ya tienes un portal? Entra con tu clave» → enlace (o código) del portal + clave de dueño
+- No hay registro. Quien crea un Portal recibe una **clave de dueño** tipo `ABCD-EFGH`, que se guarda en su navegador.
+  Para entrar desde otro móvil: «¿Ya tienes un Portal? Entra con tu clave» → enlace (o código) del Portal + clave de dueño
   (da igual mayúsculas, minúsculas o el guion). En la base de datos solo se guarda su huella sha256.
 - Las tablas no se pueden leer desde fuera: todo pasa por funciones `pt_*` que comprueban fecha, dueño y tamaños.
 - Las imágenes se reducen en el móvil (dibujos ~150 KB como mucho, fotos ~110 KB, firmas ~15 KB) y se guardan en la propia base de datos.
 - Las cartas sin firma dibujada, o con más de 600 caracteres, las rechaza también el servidor (no solo la app).
-- Límites: 300 regalos por portal, 30 cada 10 minutos por portal, 40 portales nuevos por minuto en total.
+- Límites: 300 regalos por Portal, 30 cada 10 minutos por Portal, 40 Portales nuevos por minuto en total.
 - El dueño puede **retirar** un regalo o una carta que no le guste (tocándolo → «Retirar», y otra vez para confirmar),
-  o **borrar su portal entero** (Invitar → «Borrar mi portal y todos sus regalos»).
-- **Borrado automático**: 90 días después de su Día de Reyes, cada portal se borra con sus regalos. Se hace al crear portales
+  o **borrar su Portal entero** (Invitar → «Borrar mi Portal y todos sus regalos»).
+- **Borrado automático**: 90 días después de su Día de Reyes, cada Portal se borra con sus regalos. Se hace al crear Portales
   nuevos y, si el proyecto tiene la extensión `pg_cron` activada, también cada noche.
 
 ## Lo legal (RGPD, LSSI) y la accesibilidad
 - `legal.html` tiene el aviso legal, la privacidad, las condiciones de uso, las cookies, la accesibilidad y las licencias.
-  Está enlazada en el pie de la portada y de cada portal, y desde la casilla al crear un portal.
-- Al crear un portal hay una casilla, desmarcada, para aceptar las condiciones y la privacidad y decir que tienes 14 años o más
+  Está enlazada en el pie de la portada y de cada Portal, y desde la casilla al crear un Portal.
+- Al crear un Portal hay una casilla, desmarcada, para aceptar las condiciones y la privacidad y decir que tienes 14 años o más
   (o que te ayuda un adulto). Al dejar un regalo se enlazan las condiciones y la privacidad.
 - No hay cookies, ni analítica, ni nada de terceros al cargar la página: las fuentes (Fraunces e Inter, licencia OFL) están en
   `fuentes/` y three.js en `vendor/` (licencia MIT). Por eso no hace falta un aviso de cookies: el `localStorage` que usa la app
   es solo técnico y está explicado en `legal.html#cookies`.
-- Con teclado: dentro de un portal, la tecla Tab abre una lista con el buzón, los cofres y los regalos de los Reyes.
+- Con teclado: dentro de un Portal, la tecla Tab abre una lista con el buzón, los cofres y los regalos de los Reyes.
 - De día, el título pasa a tinta oscura para tener buen contraste sobre el cielo claro. Los textos que van sobre la arena
   llevan una etiqueta de papel detrás.
 - Esto no es asesoría legal: conviene que lo revise alguien que sepa, sobre todo si Portalito empieza a crecer.
 
 ## ¿Y con mucha gente? (por ejemplo, 1000 personas)
 - La web es estática (GitHub Pages): pesa unos 2 MB la primera vez (three.js va comprimido, ~220 KB) y luego sale de la caché.
-- Cada visita a un portal pide solo los datos sin imágenes; las imágenes se bajan una vez, el 6 de enero, y solo el dueño.
+- Cada visita a un Portal pide solo los datos sin imágenes; las imágenes se bajan una vez, el 6 de enero, y solo el dueño.
 - Lo que más ocupa son las imágenes en la base de datos: ~50–150 KB por regalo. Con el plan gratuito de Supabase (500 MB)
   caben unos 4000–6000 regalos con imagen; las cartas ocupan mucho menos (~15 KB).
-  Si se queda corto: pasar a Supabase Pro, mover las imágenes a Supabase Storage o borrar cada febrero los portales del año anterior.
+  Si se queda corto: pasar a Supabase Pro, mover las imágenes a Supabase Storage o borrar cada febrero los Portales del año anterior.
 
 ## Donativos (Ko-fi o Buy Me a Coffee)
 `kofi` en `config.js` está vacío, así que no sale el botón. Para que salga «¿Te gusta Portalito? Invítame a un café»,
@@ -115,7 +115,7 @@ pon un usuario de Ko-fi (`"portalito"`) o el enlace entero (`"https://ko-fi.com/
 ## Archivos
 - `index.html`, `css/estilo.css` → la página.
 - `js/escena.js` → el mundo 3D, todo de papel: una isla de cartulinas apiladas (como una maqueta topográfica),
-  el portal en dos planos (pared del fondo y fachada con tejado de paja), el nacimiento, las ovejas, los Reyes que viajan
+  el Portal en dos planos (pared del fondo y fachada con tejado de paja), el nacimiento, las ovejas, los Reyes que viajan
   en camello y llegan el 6, las huellas… La luz viene de arriba a la izquierda, igual que en los dibujos.
 - `img/papel/*.webp` + `js/papel.js` → los recortables: cada figura dibujada pieza a pieza como cartulinas superpuestas
   (cada capa hace su sombra sobre la de debajo) y recortada con reborde blanco. `cielo-dia/tarde/noche(.webp, -v.webp)` son los tres cielos (horizontal y vertical)
@@ -124,7 +124,7 @@ pon un usuario de Ko-fi (`"portalito"`) o el enlace entero (`"https://ko-fi.com/
 - `js/cofres.js` → los cofres, dibujados al momento con los colores que elige cada uno (cerrados y abiertos),
   el buzón real y los sobres de las cartas, y el oro, el incienso y la mirra de los Reyes.
 - `modelos/papel/` → cómo se dibujaron los recortables (Python): `capas.py` es el motor de papel por capas,
-  `mano.py` las figuras, `pastor.py` el pastorcillo y la pastorcilla, `portal.py` el portal y la estrella, `noche.py` los cielos, el sol y la luna y `exporta.py` lo genera todo en `img/papel/`.
+  `mano.py` las figuras, `pastor.py` el pastorcillo y la pastorcilla, `portal.py` el Portal y la estrella, `noche.py` los cielos, el sol y la luna y `exporta.py` lo genera todo en `img/papel/`.
   Las figuras se calcan de la hoja de referencia con los dibujos originales (no está en el repo: ver `referencia.py`).
 - `js/reyes.js` → fechas de aparición, textos y dibujos de Melchor, Gaspar y Baltasar.
 - `js/app.js` → pantallas y flujo; `js/api.js` → Supabase y modo prueba; `js/dibujo.js` → el lienzo y la firma.

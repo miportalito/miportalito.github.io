@@ -261,7 +261,8 @@ export function crearEscena(canvas) {
   const est = estrella(); est.position.set(PORTAL.x - 0.42, ALTO_ESTRELLA, PORTAL.z + 0.35); mundo.add(est);
 
   // ovejas que pasean (y una tumbada que no se mueve)
-  const ZONAS_OVEJA = [[-4.7, 2.7, 0.85, 0.13, 0, 'oveja', -1], [4.5, 3.3, 0.7, -0.1, 2, 'oveja', -1], [-2.4, 5.2, 0.45, 0.07, 4, 'oveja', -1], [4.7, 0.9, 0, 0, 0, 'oveja-tumbada', -1]];
+  const ZONAS_OVEJA = [[-4.7, 2.7, 0.85, 0.13, 0, 'oveja', -1], [4.5, 3.3, 0.7, -0.1, 2, 'oveja', -1], [-2.4, 5.2, 0.45, 0.07, 4, 'oveja', -1], [4.7, 0.9, 0, 0, 0, 'oveja-tumbada', -1],
+    [-4.6, 4.5, 0.4, -0.08, 1, 'oveja', -1], [4.2, 5.0, 0.35, 0.09, 3, 'oveja', -1]];
   const ovejas = ZONAS_OVEJA.map(([cx, cz, r, v, f, n, mira]) => {
     const o = recortable(n, n === 'oveja-tumbada' ? 0.6 : 0.82, { mira });
     o.userData.paseo = { c: [cx, cz], r, v, f }; o.position.set(cx, altura(cx, cz), cz); mundo.add(o); return o;
@@ -287,6 +288,12 @@ export function crearEscena(canvas) {
   const perro = recortable('perro', 0.64, { mira: -1 });
   perro.position.set(PERRO[0], altura(...PERRO), PERRO[1]); mundo.add(perro);
   const cola = piezaSuelta(perro, 'perro-cola', -0.045);
+  // dos gallinas picoteando junto a la pastorcilla, que lleva sus huevos al portal
+  const GALLINAS = [[2.2, 5.15, 'gallina', 0], [1.5, 4.65, 'gallina-blanca', 2.3]];
+  const gallinas = GALLINAS.map(([x, z, n, f]) => {
+    const g = recortable(n, 0.58, { mira: -1 }); g.userData.corral = { c: [x, z], f };
+    g.position.set(x, altura(x, z), z); mundo.add(g); return g;
+  });
 
   // ---------- los Reyes y su camino ----------
   const camino = new THREE.CatmullRomCurve3([
@@ -305,10 +312,12 @@ export function crearEscena(canvas) {
   for (const o of [...camellosPie, tumbado, ...reyesDePie]) { o.visible = false; mundo.add(o); }
 
   let sCaravana = 0;
-  function enCamino(obj, s) {
+  // dónde se quedan de pie los Reyes al llegar: separados, para que no se tapen uno a otro
+  const PIE_REYES = [[-4.05, 0.3], [-2.35, 1.25], [3.2, 0.2]];
+  function enCamino(obj, s, lado = 0) {   // lado < 0: hacia dentro de la isla
     s = Math.min(1, Math.max(0, s));
-    const p = camino.getPointAt(s), t = camino.getTangentAt(s);
-    obj.position.set(p.x, altura(p.x, p.z), p.z);
+    const p = camino.getPointAt(s), t = camino.getTangentAt(s), x = p.x - t.z * lado, z = p.z + t.x * lado;
+    obj.position.set(x, altura(x, z), z);
     obj.userData.tan = t;
   }
   function ponHuellas(hasta) {
@@ -326,17 +335,19 @@ export function crearEscena(canvas) {
   /** progreso 0..1 del viaje (1 = han llegado) */
   function setViaje(s) {
     sCaravana = s;
-    const llegado = s >= 1, sep = 1.9 / largoCamino;
-    caravana.forEach((c, i) => { c.visible = !llegado; if (!llegado) enCamino(c, Math.max(0, s - i * sep)); });
+    // en fila, con buena distancia y un poco en zigzag, para que vistos de frente no se tapen;
+    // el primero sale ya adelantado, así nunca van los tres amontonados en el mismo sitio
+    const llegado = s >= 1, sep = 2.5 / largoCamino, LADO = [0, -0.62, -0.08];
+    const cabeza = 2 * sep + s * (1 - 2 * sep);
+    caravana.forEach((c, i) => { c.visible = !llegado; if (!llegado) enCamino(c, cabeza - i * sep, LADO[i]); });
     for (const o of [...camellosPie, tumbado, ...reyesDePie]) o.visible = llegado;
     if (llegado) {
       const sitiosC = [[-5.3, -1.3], [-5.5, -3.3]];
       camellosPie.forEach((c, i) => { const [x, z] = sitiosC[i]; c.position.set(x, altura(x, z), z); });
       tumbado.position.set(-3.9, altura(-3.9, -4.7), -4.7);
-      const pie = [[-3.3, -0.1], [-2.6, 0.8], [3.2, 0.2]];
-      reyesDePie.forEach((r, i) => { const [x, z] = pie[i]; r.position.set(x, altura(x, z), z); });
+      reyesDePie.forEach((r, i) => { const [x, z] = PIE_REYES[i]; r.position.set(x, altura(x, z), z); });
     }
-    ponHuellas(llegado ? 1 : Math.max(0, s - 0.01));
+    ponHuellas(llegado ? 1 : Math.max(0, cabeza - 0.01));
   }
   setViaje(0.03);
 
@@ -363,6 +374,8 @@ export function crearEscena(canvas) {
       if (Math.hypot(x - PASTOR[0], z - PASTOR[1]) < 0.9) continue; // el pastorcillo
       if (Math.hypot(x - PASTORA[0], z - PASTORA[1]) < 0.9) continue; // la pastorcilla
       if (Math.hypot(x - PASTOR2[0], z - PASTOR2[1]) < 0.9 || Math.hypot(x - PERRO[0], z - PERRO[1]) < 0.75) continue; // el del farol y su perro
+      if (GALLINAS.some(([gx, gz]) => Math.hypot(x - gx, z - gz) < 0.85)) continue;    // las gallinas
+      if (PIE_REYES.some(([rx, rz]) => Math.hypot(x - rx, z - rz) < 0.9)) continue;     // los Reyes, el día 6
       if (enZonaOveja(x, z)) continue;
       const h0 = altura(x, z);                                      // que no caiga en el borde de una cartulina
       if ([[0.38, 0], [-0.38, 0], [0, 0.38], [0, -0.38]].some(([a, b]) => Math.abs(altura(x + a, z + b) - h0) > 0.01)) continue;
@@ -495,7 +508,7 @@ export function crearEscena(canvas) {
   /** un empujoncito: la cartulina se va hacia atrás y vuelve, bamboleándose */
   function empuja(o, fuerza = 1) {
     const u = o.userData; u.empuje = { t0: tAhora, f: fuerza * (0.9 + Math.random() * 0.2), lado: Math.random() < 0.5 ? -1 : 1 };
-    if ((/^oveja/.test(u.n) && u.paseo) || u.n === 'perro') u.brinco = tAhora;
+    if ((/^oveja/.test(u.n) && u.paseo) || u.n === 'perro' || /^gallina/.test(u.n)) u.brinco = tAhora;
     const en = f => haciaCamara(mundoPos(o).add(V3(0, (u.alto || 1) * f, 0)), 0.35);      // delante de la cartulina
     if (u.n === 'estrella') destellos(mundoPos(o).add(V3(0, 0.6, 0)), 30);
     else if (u.n === 'maria' || u.n === 'jose' || u.n === 'nino') {
@@ -509,6 +522,7 @@ export function crearEscena(canvas) {
       resplandor(l, 1.3); destellos(l, 10, { colores: ['#ffe08a', '#fff3c4', '#f2a33a'], suave: true });
     }
     else if (u.n === 'perro') destellos(en(0.7), 5, { colores: ['#ffffff', '#f4d08a'] });
+    else if (/^gallina/.test(u.n)) destellos(en(0.6), 6, { colores: u.n === 'gallina' ? ['#d8955a', '#ffffff'] : ['#ffffff', '#f7f1e6'] });   // plumillas
     else destellos(en(0.9), 6);
   }
   function objetoEn(ev) {
@@ -670,6 +684,15 @@ export function crearEscena(canvas) {
         farol.rotation.z = Math.sin(t * 1.5) * 0.08 + (k < 3 ? 0.45 * Math.exp(-1.6 * k) * Math.sin(k * 6.5) : 0);
         const l = farol.userData.luz; l.material.opacity = 0.62 + Math.sin(t * 7.3) * 0.06 + Math.sin(t * 12.1) * 0.05;
       }
+      gallinas.forEach(g => {   // van y vienen a saltitos, picotean el suelo; si las tocas, aletean y dan un brinco
+        const { c, f } = g.userData.corral, a = t * 0.32 + f, x = c[0] + Math.sin(a) * 0.24, z = c[1] + Math.sin(a * 0.7) * 0.08;
+        g.position.set(x, altura(x, z), z); g.userData.tan = V3(Math.cos(a), 0, 0);
+        const k = (t * 0.9 + f * 1.7) % 3.2, pica = k < 0.7 ? Math.abs(Math.sin(k / 0.35 * Math.PI)) * 0.42 : 0;
+        const br = g.userData.brinco != null ? t - g.userData.brinco : 9;
+        const salto = br < 0.6 ? Math.sin(br / 0.6 * Math.PI) * 0.34 : 0, aleteo = br < 0.9 ? Math.sin(br * 38) * 0.09 * (1 - br / 0.9) : 0;
+        g.userData.carta.position.y = (pica ? 0 : Math.abs(Math.sin(t * 7 + f)) * 0.025) + salto;
+        g.userData.carta.rotation.z = (pica * (br < 0.9 ? 0 : 1) + aleteo) * Math.sign(g.userData.carta.scale.x || 1);
+      });
       {   // el perro menea la cola; si lo tocas, da un saltito y la menea como loco
         const br = perro.userData.brinco != null ? t - perro.userData.brinco : 9;
         cola.rotation.z = br < 2.2 ? Math.sin(t * 22) * 0.5 : Math.sin(t * 4) * 0.2;

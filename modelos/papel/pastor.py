@@ -297,6 +297,39 @@ def perro(alto=360):
     mejillas(D, [(138, 106), (192, 106)], 7, 4.5)
     return D
 
+def gallina(alto=240, blanca=False):
+    """una gallina de corral, mirando a la izquierda, con su cresta roja (marrón o blanca)"""
+    D = Dib(20, 20, 250, 250, alto, semilla=111 if blanca else 112)
+    if blanca: PL, PL_O, PL_C = '#f7f1e6', '#e3d8c6', '#fffaf2'
+    else: PL, PL_O, PL_C = '#c0773f', '#9c5a2c', '#d8955a'
+    CRESTA, PICO, PATA = '#cf4a3f', '#e9a93b', '#e39a3b'
+    # patas
+    for x0, x1 in ((124, 120), (154, 156)):
+        D.pieza(D.linea([(x0, 196), (x1, 230)], 5.5, curva=False), PATA, alto=0.3)
+        for dx in (-9, 0, 9):
+            D.pieza(D.linea([(x1, 230), (x1 + dx, 238)], 3.5, curva=False), PATA, alto=0.2, volumen=0)
+    # cola de plumas, hacia arriba
+    for pts in ([(196, 118), (206, 70), (224, 56), (232, 76), (222, 126)], [(204, 126), (226, 84), (244, 80), (246, 102), (226, 140)],
+                [(190, 112), (194, 64), (206, 46), (216, 62), (210, 118)]):
+        D.pieza(D.blob(pts), PL_O, alto=0.5)
+    # cuerpo
+    cue = D.pieza(D.blob([(70, 120), (100, 92), (150, 86), (200, 100), (224, 130), (216, 170), (188, 196), (130, 204), (86, 190), (62, 160)]), PL, alto=0.9)
+    # ala con sus plumas
+    ala = D.pieza(clip(D.blob([(116, 124), (150, 112), (190, 122), (204, 150), (184, 174), (146, 178), (120, 160)]), cue), PL_O, alto=0.4)
+    for cx, cy in ((150, 160), (172, 158), (190, 150)):
+        D.pieza(clip(D.arco(cx, cy, 12, 20, 160, 2.2), ala), PL_C, alto=0.05, volumen=0, grad=0, sil=False)
+    D.pieza(clip(D.blob([(76, 150), (120, 160), (150, 196), (96, 190)]), cue), PL_C, alto=0.1, volumen=0, grad=0, sil=False)
+    # cabeza con cresta, pico y barbilla
+    for cx, cy, r in ((64, 48, 9), (78, 42, 10), (93, 48, 9)):
+        D.pieza(D.elip(cx, cy, r, r), CRESTA, alto=0.5)
+    D.pieza(D.elip(78, 80, 31, 30), PL, alto=0.9)
+    D.pieza(D.poli([(52, 74), (32, 84), (52, 92)]), PICO, alto=0.5)
+    D.pieza(D.elip(56, 102, 7, 10), CRESTA, alto=0.5)
+    D.pieza(D.elip(72, 74, 4.6, 5.2), '#3b2a22', alto=0.2, volumen=0)
+    D.pieza(D.elip(70.5, 72, 1.6, 1.6), '#ffffff', alto=0.05, volumen=0, grad=0, sil=False)
+    D.pieza(D.elip(86, 90, 7, 4.5), '#f1a493', alto=0.05, volumen=0, grad=0, sil=False)
+    return D
+
 if __name__ == '__main__':
     D = pastorcilla() if 'pastorcilla' in sys.argv else pastor_farol() if 'farol' in sys.argv else perro() if 'perro' in sys.argv else pastorcillo()
     D.imagen(11).save(sys.argv[-1] if len(sys.argv) > 1 and sys.argv[-1].endswith('.png') else 'pastor.png')

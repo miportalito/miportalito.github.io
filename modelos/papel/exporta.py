@@ -19,6 +19,7 @@ FIG = {'maria': (mano.maria, 560), 'jose': (mano.jose, 560), 'nino': (mano.nino,
        'camello-melchor': (mano.camello_melchor, 560), 'camello-gaspar': (mano.camello_gaspar, 560), 'camello-baltasar': (mano.camello_baltasar, 460),
        'camello-baltasar-pie': (lambda a: mano.camello('baltasar', a), 560),
        'oveja': (mano.oveja, 420), 'oveja-tumbada': (mano.oveja_tumbada, 330), 'pastorcillo': (pastor.pastorcillo, 520), 'pastorcilla': (pastor.pastorcilla, 500),
+       'gallina': (pastor.gallina, 240), 'gallina-blanca': (lambda a: pastor.gallina(a, blanca=True), 240),
 }
 for n, (f, alto) in FIG.items():
     if solo and n not in solo: continue

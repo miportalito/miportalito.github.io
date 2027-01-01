@@ -30,7 +30,7 @@ const ICONOS = {
   cono: '<svg viewBox="0 0 24 24"><path d="M4 12.5v-1.8L12 5l8 5.7v1.8"/><rect x="5" y="12" width="14" height="8" rx="1"/><path d="M10 20v-3a2 2 0 0 1 4 0v3M12 3.2v1.2"/></svg>'
 };
 
-const est = { portal: null, clave: null, contenidos: null, abiertos: new Set(), reyesVistos: new Set() };
+const est = { Portal: null, clave: null, contenidos: null, abiertos: new Set(), reyesVistos: new Set() };
 let escena;
 
 // ---------- utilidades ----------
@@ -44,9 +44,9 @@ function aviso(html, { magia = false, ms = 4500 } = {}) {
 }
 // ---------- atrás y adelante (las flechas del navegador y el gesto de volver del móvil) ----------
 // Cada ventana que se abre es un paso del historial: «atrás» la cierra y «adelante» la vuelve a abrir.
-// Ir de la portada a un portal, o de un portal a otro, tampoco recarga la página.
+// Ir de la portada a un Portal, o de un Portal a otro, tampoco recarga la página.
 let saltaSolo = false;      // ese «atrás» lo hemos pedido nosotros al cerrar una ventana: no hay nada más que hacer
-let rutaVista = null;       // el portal que se está enseñando ('' = la portada)
+let rutaVista = null;       // el Portal que se está enseñando ('' = la portada)
 const estado = () => history.state || {};
 function historial(modo, st, url) { try { history[modo](st, '', url); } catch (e) { /* hay marcos que no lo dejan */ } }
 const claveRuta = () => {
@@ -88,14 +88,14 @@ function vigilaHistorial() {
     if (d && !cambia && !d.open) d.showModal();    // «adelante» vuelve a abrir la ventana
   });
   if (RUTA_HASH) addEventListener('hashchange', () => { if (claveRuta() !== rutaVista) { cierraTodas(); ruta(); } });
-  // los enlaces de dentro de Portalito (logo, «mis portales»...) cambian de pantalla sin recargar
+  // los enlaces de dentro de Portalito (logo, «mis Portales»...) cambian de pantalla sin recargar
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href]');
     if (!a || a.target || a.hasAttribute('download') || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const u = new URL(a.getAttribute('href'), location.href);
     if (u.origin !== location.origin || u.pathname !== location.pathname) return;   // legal.html y webs de fuera, como siempre
     e.preventDefault();
-    const crear = a.hasAttribute('data-crear');     // «Abre tu portal»: a la portada, con la ventana de crear ya abierta
+    const crear = a.hasAttribute('data-crear');     // «Abre tu Portal»: a la portada, con la ventana de crear ya abierta
     navega(u.href).then(() => { if (crear) abreCrear(); });
   });
 }
@@ -177,13 +177,13 @@ async function ruta() {
   }
   if (codigo) {
     await cargaPortal(codigo);
-    cuenta(!est.portal ? '/no-existe' : est.portal.dueno ? '/mi-portal' : '/portal', !est.portal ? 'Portal que no existe' : est.portal.dueno ? 'Mi portal (dueño)' : 'Portal (invitado)');
+    cuenta(!est.portal ? '/no-existe' : est.portal.dueno ? '/mi-portal' : '/portal', !est.portal ? 'Portal que no existe' : est.portal.dueno ? 'Mi Portal (dueño)' : 'Portal (invitado)');
   } else { portada(); cuenta('/', 'Portada'); }
 }
 
 // ---------- visitas (GoatCounter, sin cookies) ----------
 // Solo si config.js trae el código de GoatCounter, y nunca en modo prueba. Se cuentan pantallas
-// («/portal», no el código de cada portal, y nunca la clave) y unos pocos momentos: portal abierto, carta...
+// («/portal», no el código de cada Portal, y nunca la clave) y unos pocos momentos: Portal abierto, carta...
 const visitas = [];
 function preparaVisitas() {
   const codigo = String(CFG.goatcounter || '').trim().toLowerCase();
@@ -207,14 +207,14 @@ function cuenta(path, title, event = false) {
 }
 const suceso = (path, title) => cuenta(path, title, true);
 
-/** los Reyes de la portada: los de este año se quedan en el portal hasta el domingo siguiente al 6 de enero
+/** los Reyes de la portada: los de este año se quedan en el Portal hasta el domingo siguiente al 6 de enero
     (el Bautismo del Señor, cuando acaba la Navidad); el lunes ya emprenden el viaje del año que viene */
 function proximoReyes() {
   const y = new Date(ahora()).getFullYear();
   const este = new Date(y, 0, 6).getTime(), domingo = (7 - new Date(y, 0, 6).getDay()) % 7 || 7;
   return ahora() < este + (domingo + 1) * DIA ? este : new Date(y + 1, 0, 6).getTime();
 }
-/** el Día de Reyes en que se abriría un portal creado ahora (igual que en el servidor: el mismo día 6 ya cuenta el del año que viene) */
+/** el Día de Reyes en que se abriría un Portal creado ahora (igual que en el servidor: el mismo día 6 ya cuenta el del año que viene) */
 function abreNuevo() {
   const y = new Date(ahora()).getFullYear(), este = new Date(y, 0, 6).getTime();
   return ahora() < este ? este : new Date(y + 1, 0, 6).getTime();
@@ -224,7 +224,7 @@ function pintaAbreNuevo() {
   const dias = Math.max(0, Math.ceil((a - ahora()) / DIA));
   $('#v-abre').textContent = esteAnio
     ? `Se abrirá el 6 de enero, Día de Reyes (${dias <= 1 ? 'mañana' : 'dentro de ' + dias + ' días'}).`
-    : `Los Reyes de este año ya han pasado: tu portal se abrirá el 6 de enero de ${new Date(a).getFullYear()}.`;
+    : `Los Reyes de este año ya han pasado: tu Portal se abrirá el 6 de enero de ${new Date(a).getFullYear()}.`;
 }
 
 function portada() {
@@ -245,7 +245,7 @@ function preparaFormularios() {
   $('#b-crear').addEventListener('click', abreCrear);
   $('#i-nombre').addEventListener('input', e => { $('#v-nombre').textContent = 'Portal de ' + (e.target.value.trim() || 'Lucía'); });
   const acepto = $('#i-acepto');
-  acepto.addEventListener('invalid', () => acepto.setCustomValidity('Marca la casilla para abrir tu portal'));
+  acepto.addEventListener('invalid', () => acepto.setCustomValidity('Marca la casilla para abrir tu Portal'));
   acepto.addEventListener('change', () => acepto.setCustomValidity(''));
   $('#f-crear').addEventListener('submit', async e => {
     e.preventDefault();
@@ -257,16 +257,16 @@ function preparaFormularios() {
       const r = await api.crearPortal(nombre);
       guardaMio(r);
       est.clave = r.clave;
-      // la dirección apunta al portal nuevo, en el mismo paso del historial que la ventana de crear
+      // la dirección apunta al Portal nuevo, en el mismo paso del historial que la ventana de crear
       historial(estado().dialogo ? 'replaceState' : 'pushState', {}, enlacePortal(r.codigo));
       rutaVista = r.codigo;
       cierra('#m-crear');
       suceso('portal-creado', 'Portal creado');
       await cargaPortal(r.codigo);
-      cuenta('/mi-portal', 'Mi portal (dueño)');
+      cuenta('/mi-portal', 'Mi Portal (dueño)');
       setTimeout(() => compartir(true), 900);
     } catch (x) { err.textContent = x.message; err.hidden = false; }
-    b.disabled = false; b.textContent = 'Abrir mi portal';
+    b.disabled = false; b.textContent = 'Abrir mi Portal';
   });
 
   $('#b-entrar').addEventListener('click', () => { abre('#m-entrar'); setTimeout(() => $('#i-codigo').focus(), 80); });
@@ -289,7 +289,7 @@ function preparaFormularios() {
   });
   $('#b-cofre').addEventListener('click', () => empiezaRegalo(ultimoCofre));
   $('#b-copiar').addEventListener('click', () => copia($('#c-enlace').value, 'Enlace copiado'));
-  $('#b-copiar2').addEventListener('click', () => copia($('#c-acceso').textContent, 'Código copiado. Guárdalo bien.'));
+  $('#b-copiar2').addEventListener('click', () => copia($('#c-acceso').textContent, 'Clave copiada. Guárdala bien.'));
 }
 
 async function copia(texto, msg) {
@@ -304,9 +304,9 @@ function compartir(recien) {
   const p = est.portal;
   if (!p) return;
   const url = enlacePortal(p.codigo);
-  const msg = `He abierto mi portal de Belén. ¿Me escribes una carta para su buzón real? También puedes dejarme un dibujo o una foto en un cofre. Se abre el 6 de enero: ${url}`;
+  const msg = `He abierto mi Portal de Belén. ¿Me escribes una carta para su buzón real? También puedes dejarme un dibujo o una foto en un cofre. Se abre el 6 de enero: ${url}`;
   $('#c-enlace').value = url;
-  $('#c-titulo').textContent = recien ? 'Tu portal está listo' : 'Invita a tu gente';
+  $('#c-titulo').textContent = recien ? 'Tu Portal está listo' : 'Invita a tu gente';
   $('#c-acceso-caja').hidden = !est.clave;
   $('#c-acceso').textContent = formatea(est.clave || '');
   $('#b-wa').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
@@ -318,7 +318,7 @@ function compartir(recien) {
   abre('#m-compartir');
 }
 
-// borrar el portal entero (solo el dueño): pide confirmación en la propia ventana
+// borrar el Portal entero (solo el dueño): pide confirmación en la propia ventana
 function preparaBorrar() {
   $('#b-borrar-portal').addEventListener('click', () => { $('#b-borrar-portal').hidden = true; $('#c-borrar-seguro').hidden = false; $('#b-borrar-no').focus(); });
   $('#b-borrar-no').addEventListener('click', () => { $('#c-borrar-seguro').hidden = true; $('#b-borrar-portal').hidden = false; });
@@ -332,9 +332,9 @@ function preparaBorrar() {
       ls.del('portalito-abiertos-' + p.codigo); ls.del('portalito-reyes-' + p.codigo);
       cierra('#m-compartir');
       est.portal = null; est.clave = null;
-      historial('replaceState', {}, urlCon());   // «atrás» no vuelve a un portal que ya no existe
+      historial('replaceState', {}, urlCon());   // «atrás» no vuelve a un Portal que ya no existe
       await ruta();
-      aviso('Tu portal y sus regalos se han borrado', { ms: 3200 });
+      aviso('Tu Portal y sus regalos se han borrado', { ms: 3200 });
     } catch (x) { aviso(x.message || 'No se ha podido borrar. Prueba otra vez.', { ms: 3600 }); }
     b.disabled = false; b.textContent = 'Sí, borrarlo';
   });
@@ -345,7 +345,7 @@ function pintaAccesos(reyes = new Set()) {
   const nav = $('#accesos'), p = est.portal;
   if (!nav || !p) return;
   const cofres = p.regalos.filter(g => g.forma !== 'buzon'), cartas = p.regalos.length - cofres.length, mios = misRegalos();
-  nav.innerHTML = '<p>Regalos del portal</p>'
+  nav.innerHTML = '<p>Regalos del Portal</p>'
     + `<button data-i="buzon">Buzón real: ${cartas === 1 ? '1 carta' : cartas + ' cartas'}</button>`
     + cofres.map((g, i) => `<button data-i="${i}">${g.de ? 'Cofre de ' + esc(g.de) : mios.has(String(g.id)) ? 'Tu cofre' : 'Cofre cerrado ' + (i + 1)}</button>`).join('')
     + [...reyes].map(id => `<button data-rey="${esc(id)}">Regalo de ${esc(REYES[id]?.nombre || id)}</button>`).join('');
@@ -355,7 +355,7 @@ function pintaAccesos(reyes = new Set()) {
   }));
 }
 
-// ---------- un portal ----------
+// ---------- un Portal ----------
 async function cargaPortal(codigo) {
   if (!est.clave) est.clave = claveDe(codigo);
   let p;
@@ -368,7 +368,7 @@ async function cargaPortal(codigo) {
   }
   if (!p) { pantalla('noexiste'); escena.encuadre(); return; }
   if (!p.dueno) {
-    if (est.clave) aviso('Esa clave no es de este portal. Entras como invitado.');
+    if (est.clave) aviso('Esa clave no es de este Portal. Entras como invitado.');
     est.clave = null;
   } else guardaMio({ codigo: p.codigo, clave: formatea(est.clave), nombre: p.nombre });
   est.portal = p;
@@ -403,7 +403,7 @@ function actualizaPortal(primera = false) {
   if (nuevos.size) {
     const frases = {
       melchor: 'Esta noche alguien ha dejado algo dorado junto al pesebre. Y hay huellas de camello en la arena.',
-      gaspar: 'Huele a incienso. ¿Ha pasado alguien más por el portal?',
+      gaspar: 'Huele a incienso. ¿Ha pasado alguien más por el Portal?',
       baltasar: 'Ha aparecido un tercer regalo. Los camellos ya casi han llegado.'
     };
     const ultimo = ['baltasar', 'gaspar', 'melchor'].find(id => nuevos.has(id));
@@ -421,7 +421,7 @@ function actualizaPortal(primera = false) {
   $('#b-propio').hidden = !!p.dueno;      // quien llega por un enlace también puede abrir el suyo
   // dueño o invitado, que se vea claro
   const rol = $('#p-rol');
-  if (p.dueno) rol.innerHTML = '<span>Es tu portal: entras como <b>dueño</b></span>';
+  if (p.dueno) rol.innerHTML = '<span>Es tu Portal: entras como <b>dueño</b></span>';
   else {
     rol.innerHTML = '<span>Entras como <b>invitado</b></span><button type="button" id="b-soy-dueno">¿Es tuyo? Pon tu clave</button>';
     $('#b-soy-dueno').onclick = () => { $('#i-codigo').value = p.codigo; $('#i-acceso').value = ''; abre('#m-entrar'); setTimeout(() => $('#i-acceso').focus(), 80); };
@@ -429,13 +429,13 @@ function actualizaPortal(primera = false) {
   if (abierto) {
     bReg.hidden = p.dueno;
     bReg.classList.remove('claro');
-    bReg.textContent = 'Abrir mi propio portal';
+    bReg.textContent = 'Abrir mi propio Portal';
     $('#p-pista').textContent = p.dueno ? 'Toca el buzón para leer tus cartas, y cada cofre para abrirlo' : `${p.nombre} ya está leyendo sus cartas`;
   } else {
-    bReg.hidden = false;
+    bReg.hidden = !!p.dueno;                // el dueño no se escribe cartas a sí mismo: invita a su gente
     bReg.textContent = 'Escribir una carta';
-    bReg.classList.toggle('claro', !!p.dueno);
-    bInv.classList.toggle('claro', !p.dueno);
+    bReg.classList.remove('claro');
+    bInv.classList.remove('claro');
     $('#p-pista').textContent = n
       ? 'Toca el buzón o un cofre · arrastra para girar'
       : (p.dueno ? 'Comparte tu enlace para que te escriban cartas' : 'Sé la primera persona en escribir una carta');
@@ -531,8 +531,8 @@ async function tocaRegalo(g) {
   }
 
   if (!p.dueno) {
-    v.innerHTML = `<h2>Es para ${esc(p.nombre)}</h2><p class="sub">Solo quien abrió el portal puede abrir sus regalos.</p>
-      <a class="btn" href="${esc(urlCon())}">Abrir mi propio portal</a>`;
+    v.innerHTML = `<h2>Es para ${esc(p.nombre)}</h2><p class="sub">Solo quien abrió el Portal puede abrir sus regalos.</p>
+      <a class="btn" href="${esc(urlCon())}">Abrir mi propio Portal</a>`;
     abre('#m-ver');
     return;
   }
@@ -576,7 +576,7 @@ async function cargaContenidos() {
     return true;
   } catch (x) { aviso(esc(x.message)); return false; }
 }
-/** a las 00:00 del día 6, con el portal abierto: se pregunta otra vez para saber de quién es cada regalo */
+/** a las 00:00 del día 6, con el Portal abierto: se pregunta otra vez para saber de quién es cada regalo */
 async function refrescaNombres() {
   const p = est.portal;
   try {
@@ -614,15 +614,19 @@ async function tocaBuzon() {
     const mias = cartas.filter(g => misRegalos().has(String(g.id))).length;
     let txt;
     if (abierto && !p.dueno) txt = `Las cartas son para ${esc(p.nombre)}, y ya las está leyendo.`;
-    else if (!n) txt = abierto ? 'Este año no ha llegado ninguna carta.' : `Todavía está vacío. Las cartas se echan aquí, firmadas a mano, y ${esc(p.nombre)} las leerá el ${esc(fechaLarga(abreT))}.`;
+    else if (!n) txt = abierto ? 'Este año no ha llegado ninguna carta.'
+      : p.dueno ? `Todavía está vacío. Manda tu enlace: tu gente te echará aquí sus cartas, firmadas a mano, y las leerás el ${esc(fechaLarga(abreT))}.`
+      : `Todavía está vacío. Las cartas se echan aquí, firmadas a mano, y ${esc(p.nombre)} las leerá el ${esc(fechaLarga(abreT))}.`;
     else txt = `Dentro hay ${cuantas}${mias ? (mias === n ? (n === 1 ? ', la tuya' : ', todas tuyas') : ` (${mias === 1 ? 'una es tuya' : mias + ' son tuyas'})`) : ''}. ${n === 1 ? 'Está cerrada' : 'Están cerradas'}, y hasta el Día de Reyes nadie sabe de quién ${n === 1 ? 'es' : 'son'}. Se abrirá el ${esc(fechaLarga(abreT))}.`;
     const lista = p.dueno && !abierto && n ? `<ul class="lista-cartas">${cartas.map((g, k) => `<li><span>${g.de ? 'De: ' + esc(g.de) : 'Carta ' + (k + 1)}</span><button class="enlace-quitar" data-quitar="${esc(g.id)}">Retirar</button></li>`).join('')}</ul>` : '';
     v.innerHTML = `<span class="etiqueta">Buzón real</span><h2>${p.dueno ? 'Tus cartas' : 'Cartas para ' + esc(p.nombre)}</h2><p class="sub">${txt}</p>
       ${!abierto && n ? `<p class="cuenta">${esc((faltan(abreT, t) || '').replace(/^./, c => c.toUpperCase()))}</p>` : ''}${lista}
-      ${!abierto ? '<button class="btn" id="v-escribir">Escribir una carta</button>' : ''}`;
+      ${abierto ? '' : p.dueno ? '<button class="btn" id="v-invitar">Invitar a escribir</button>' : '<button class="btn" id="v-escribir">Escribir una carta</button>'}`;
     $$('#v-cuerpo [data-quitar]').forEach(b => botonQuitar(b, cartas.find(g => String(g.id) === b.dataset.quitar)));
     const w = $('#v-escribir');
     if (w) w.onclick = () => { cierra('#m-ver'); empiezaRegalo('carta'); };
+    const inv = $('#v-invitar');
+    if (inv) inv.onclick = () => { cierra('#m-ver'); compartir(false); };
     abre('#m-ver');
     return;
   }
@@ -648,6 +652,8 @@ const FRASES = {
   buey: ['Muuu', 'Muuuuu…'],
   mula: ['Hiii-aaa', 'Hiii… aaa…'],
   oveja: ['Beee', '¡Beee!', 'Beee, beee'],
+  gallina: ['¡Coc, coc!', 'Cloc, cloc…', '¡Cocococó!'],
+  'gallina-blanca': ['¡Coc, coc!', 'Cloc, cloc…', '¡Cocococó!'],
   'oveja-tumbada': ['Beee… zzz', 'Zzz…'],
   pastorcillo: ['Beee', 'Beee…'],        // el que bala es el corderito que lleva en brazos
   camello: ['Grrrumf', 'Brrrf… grumf', 'Fffff…'],
@@ -724,6 +730,8 @@ function preparaRegalo() {
   const d = $('#m-regalo');
   $$('.seg').forEach(b => b.addEventListener('click', () => eligeTipo(b.dataset.tipo)));
   $('#r-texto').addEventListener('input', e => { $('#r-cont').textContent = e.target.value.length; });
+  // al tocar la carta, a escribir justo después del saludo
+  $('#r-texto').addEventListener('focus', e => { const t = e.target; if (soloSaludo(t.value)) setTimeout(() => t.setSelectionRange(t.value.length, t.value.length), 0); });
   pluma = firma($('#r-firma'));
   $('#r-firma').addEventListener('firma', () => { $('#e-fase1').hidden = true; });
   $('#r-firma-borrar').addEventListener('click', () => pluma.borrar());
@@ -792,7 +800,7 @@ function fase(n) {
   if (n === 3) {
     $('#r-t-fase3').textContent = esCarta() ? 'Irá en el remite, junto a tu firma. Es sorpresa: nadie lo verá hasta el Día de Reyes.'
       : 'Irá en la etiqueta del cofre. Es sorpresa: nadie lo verá hasta el Día de Reyes.';
-    $('#r-enviar').textContent = esCarta() ? 'Echarla al buzón' : 'Dejarlo en el portal';
+    $('#r-enviar').textContent = esCarta() ? 'Echarla al buzón' : 'Dejarlo en el Portal';
     setTimeout(() => $('#r-de').focus(), 50);
   }
 }
@@ -800,15 +808,24 @@ function muestraError(sel, m) { const e = $(sel); e.textContent = m; e.hidden = 
 function siguiente() {
   if (faseActual === 1) {
     $('#e-fase1').hidden = true;
-    if (esCarta() && !$('#r-texto').value.trim()) return muestraError('#e-fase1', 'Escribe la carta antes de echarla al buzón.');
+    if (esCarta() && soloSaludo($('#r-texto').value)) return muestraError('#e-fase1', 'Escribe la carta antes de echarla al buzón.');
     if (esCarta() && pluma.tinta() < 90) return muestraError('#e-fase1', pluma.tinta() ? 'Esa firma es muy cortita. Fírmala como lo harías en un papel.' : 'Falta tu firma. Dibújala en el recuadro: escrita no vale.');
     if (borrador.tipo === 'dibujo' && pizarra.vacio()) return muestraError('#e-fase1', 'El lienzo está en blanco.');
     if (borrador.tipo === 'foto' && !borrador.imagen) return muestraError('#e-fase1', 'Elige una foto primero.');
   }
   fase(faseActual + 1);
 }
+// la carta empieza ya con el saludo, para que solo haya que seguir escribiendo
+const saludo = () => `Querido/a ${est.portal ? est.portal.nombre : ''}:\n`;
+const soloSaludo = v => { const x = v.trim(); return !x || (/^Querid[oa](\/a)?\s[^\n]*:$/.test(x) && !x.includes('\n')); };
+function ponSaludo() {
+  const t = $('#r-texto');
+  if (soloSaludo(t.value)) { t.value = saludo(); $('#r-cont').textContent = t.value.length; }
+}
 function empiezaRegalo(tipo) {
+  if (est.portal?.dueno) { compartir(false); return; }   // a uno mismo no: se invita a los demás
   if (tipo) eligeTipo(tipo);
+  ponSaludo();
   fase(1);
   $('#r-de').value = ls.get('portalito-mi-nombre', '');
   $('#e-fase3').hidden = true;
@@ -844,7 +861,7 @@ async function enviaRegalo() {
     cierra('#m-regalo');
     escena.soltarRegalo(nuevo, p.regalos.length - 1);
     actualizaPortal();
-    $('#r-texto').value = ''; $('#r-cont').textContent = '0'; $('#r-nota').value = '';
+    $('#r-texto').value = ''; ponSaludo(); $('#r-nota').value = '';
     pizarra.borrar(); pluma.borrar();
     borrador.imagen = null; $('#r-foto-ver').hidden = true; $('#r-foto').value = '';
     $('#r-foto-txt').textContent = 'Elige una foto o una imagen';
@@ -852,10 +869,10 @@ async function enviaRegalo() {
       ? `Tu carta ya está en el buzón real. ${esc(p.nombre)} la leerá el ${esc(fechaLarga(Date.parse(p.abre)))}.`
       : `Tu cofre ya está junto al pesebre. ${esc(p.nombre)} lo abrirá el ${esc(fechaLarga(Date.parse(p.abre)))}.`, { magia: true }), carta ? 1500 : 900);
     if (!p.dueno && !misPortales().some(m => !!m.demo === DEMO)) {
-      setTimeout(() => aviso(`¿Y tú? <a href="${esc(urlCon())}" data-crear>Abre tu propio portal</a>`, { ms: 9000 }), 5600);
+      setTimeout(() => aviso(`¿Y tú? <a href="${esc(urlCon())}" data-crear>Abre tu propio Portal</a>`, { ms: 9000 }), 5600);
     }
   } catch (x) { muestraError('#e-fase3', x.message); }
-  b.disabled = false; b.textContent = carta ? 'Echarla al buzón' : 'Dejarlo en el portal';
+  b.disabled = false; b.textContent = carta ? 'Echarla al buzón' : 'Dejarlo en el Portal';
 }
 
 // el cofre tal como quedará, mientras se elige
@@ -887,7 +904,7 @@ function vistaPrevia(canvas) {
   };
 }
 
-// ---------- (solo prueba) un portal de ejemplo con cofres y cartas ----------
+// ---------- (solo prueba) un Portal de ejemplo con cofres y cartas ----------
 async function preparaEjemplo() {
   if (misPortales().some(m => m.demo)) return;
   const lienzoDe = (w, h, pinta) => { const c = document.createElement('canvas'); c.width = w; c.height = h; pinta(c.getContext('2d'), w, h); return c; };
@@ -914,7 +931,7 @@ async function preparaEjemplo() {
 
 // ---------- (solo prueba) viajar en el tiempo ----------
 function preparaSimulador() {
-  // los Reyes del portal que estás mirando; en la portada, los próximos (contando el propio día 6)
+  // los Reyes del Portal que estás mirando; en la portada, los próximos (contando el propio día 6)
   const anioReyes = () => new Date((est.portal ? Date.parse(est.portal.abre) : proximoReyes()) + DIA / 2).getFullYear();
   const dias = [['Hoy', null], ['2 ene', '01-02T12:00:00'], ['3 ene · Melchor', '01-03T12:00:00'], ['4 ene · Gaspar', '01-04T12:00:00'],
     ['5 ene · Baltasar', '01-05T12:00:00'], ['5 ene, 23:59', '01-05T23:59:30'], ['6 ene · Reyes', '01-06T10:00:00']];
