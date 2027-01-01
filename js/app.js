@@ -368,7 +368,7 @@ async function cargaPortal(codigo) {
   }
   if (!p) { pantalla('noexiste'); escena.encuadre(); return; }
   if (!p.dueno) {
-    if (est.clave) aviso('Ese código de acceso no es de este portal. Entras como visitante.');
+    if (est.clave) aviso('Esa clave no es de este portal. Entras como invitado.');
     est.clave = null;
   } else guardaMio({ codigo: p.codigo, clave: formatea(est.clave), nombre: p.nombre });
   est.portal = p;
@@ -419,6 +419,13 @@ function actualizaPortal(primera = false) {
   bInv.hidden = !p.dueno || abierto;
   bCof.hidden = abierto || !!p.dueno;
   $('#b-propio').hidden = !!p.dueno;      // quien llega por un enlace también puede abrir el suyo
+  // dueño o invitado, que se vea claro
+  const rol = $('#p-rol');
+  if (p.dueno) rol.innerHTML = '<span>Es tu portal: entras como <b>dueño</b></span>';
+  else {
+    rol.innerHTML = '<span>Entras como <b>invitado</b></span><button type="button" id="b-soy-dueno">¿Es tuyo? Pon tu clave</button>';
+    $('#b-soy-dueno').onclick = () => { $('#i-codigo').value = p.codigo; $('#i-acceso').value = ''; abre('#m-entrar'); setTimeout(() => $('#i-acceso').focus(), 80); };
+  }
   if (abierto) {
     bReg.hidden = p.dueno;
     bReg.classList.remove('claro');

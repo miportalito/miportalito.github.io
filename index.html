@@ -43,7 +43,7 @@
     <button class="btn" id="b-crear">Abrir mi portal</button>
     <button class="pastilla" id="b-entrar">
       <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14.5 8.5l1.5 1.5"/></svg>
-      ¿Ya tienes un portal? <b>Entra con tu código</b>
+      ¿Ya tienes un portal? <b>Entra con tu clave</b>
     </button>
     <div id="mis-portales" class="mios" hidden></div>
     <nav class="pie-legal" aria-label="Más"><a class="cafe" data-kofi target="_blank" rel="noopener" hidden>Invítame a un café</a><a href="legal.html">Privacidad y condiciones</a></nav>
@@ -56,6 +56,7 @@
   <div class="titular">
     <h1 id="p-titulo">Portal de …</h1>
     <p id="p-info"></p>
+    <div class="rol" id="p-rol"></div>
   </div>
   <div class="abajo">
     <p class="pista" id="p-pista"></p>
@@ -95,12 +96,12 @@
 <dialog id="m-entrar" class="ventana">
   <button class="cerrar" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h2>Entrar a tu portal</h2>
-  <p class="sub">Pega el enlace de tu portal o escribe sus dos códigos.</p>
+  <p class="sub">Pega el enlace de tu portal y escribe tu clave de dueño: así entras como dueño desde cualquier móvil.</p>
   <form id="f-entrar" autocomplete="off">
-    <label class="campo"><span>Código del portal</span><input id="i-codigo" maxlength="200" placeholder="k7mq2ab" autocapitalize="off" required></label>
-    <p class="ayuda">Son las letras del final del enlace: <code>…/portalito/?p=<b>k7mq2ab</b></code></p>
-    <label class="campo"><span>Código de acceso <i>Solo si es tuyo</i></span><input id="i-acceso" maxlength="12" placeholder="ABCD-EFGH" autocapitalize="characters"></label>
-    <p class="ayuda">Con él abres tus regalos el 6 de enero. Sin él entras como visitante.</p>
+    <label class="campo"><span>Enlace del portal</span><input id="i-codigo" maxlength="200" placeholder="https://…/?p=k7mq2ab" autocapitalize="off" required></label>
+    <p class="ayuda">El mismo que mandas a tu gente. También vale solo el código del final: <code>?p=<b>k7mq2ab</b></code></p>
+    <label class="campo"><span>Clave de dueño <i>Solo si el portal es tuyo</i></span><input id="i-acceso" maxlength="12" placeholder="ABCD-EFGH" autocapitalize="characters"></label>
+    <p class="ayuda">Te la dimos al abrir el portal. Sin ella entras como invitado: puedes escribir una carta, pero no abrirlas.</p>
     <button class="btn ancho" type="submit">Ver el portal</button>
   </form>
 </dialog>
@@ -108,16 +109,17 @@
 <dialog id="m-compartir" class="ventana">
   <button class="cerrar" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h2 id="c-titulo">Tu portal está listo</h2>
-  <p class="sub">Manda este enlace a quien quieras. Podrán dejarte regalos hasta el <span class="f-abre">6 de enero</span>, y ese día los abrirás todos.</p>
+  <p class="mini-titulo">El enlace, para tu gente</p>
+  <p class="ayuda">Con él entran como invitados: te escriben cartas o te dejan un cofre hasta el <span class="f-abre">6 de enero</span>, pero no pueden abrir nada. Ese día lo abres tú todo.</p>
   <div class="enlace"><input id="c-enlace" readonly aria-label="Enlace del portal"><button class="btn peq" id="b-copiar">Copiar</button></div>
   <div class="botonera">
     <a class="btn claro" id="b-wa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
     <button class="btn claro" id="b-compartir">Compartir</button>
   </div>
   <div class="acceso" id="c-acceso-caja">
-    <p class="mini-titulo">Tu código de acceso</p>
+    <p class="mini-titulo">Tu clave de dueño, solo para ti</p>
     <div class="codigo-acceso"><span id="c-acceso">ABCD-EFGH</span><button class="btn peq claro" id="b-copiar2">Copiar</button></div>
-    <p class="ayuda">Guárdalo. Con él entras como dueño desde cualquier móvil y abres tus regalos el 6 de enero. No lo compartas.</p>
+    <p class="ayuda">Este navegador ya la recuerda. Apúntala (o haz una captura) por si entras desde otro móvil: con el enlace y esta clave entras como dueño. No se la des a nadie.</p>
   </div>
   <div class="borrar-caja" id="c-borrar-caja" hidden>
     <button class="enlace-quitar" id="b-borrar-portal">Borrar mi portal y todos sus regalos</button>
@@ -212,7 +214,7 @@
   <button class="cerrar" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h2>Cómo funciona</h2>
   <ol class="como">
-    <li><b>Abre tu portal</b> con tu nombre. Te damos un enlace y un código de acceso.</li>
+    <li><b>Abre tu portal</b> con tu nombre. Te damos un enlace para tu gente y una clave de dueño, solo para ti.</li>
     <li><b>Compártelo</b> con tu familia y tus amigos.</li>
     <li>Te <b>escriben cartas</b>, firmadas a mano, y las echan en el <b>buzón real</b>. Si quieren, te dejan también un dibujo o una foto dentro de un cofre de papel.</li>
     <li>Es sorpresa: hasta el 6 de enero nadie ve qué hay dentro ni de quién es cada carta o cofre.</li>

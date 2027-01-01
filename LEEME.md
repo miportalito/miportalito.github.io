@@ -75,8 +75,8 @@ Con `simulador: true` en `config.js` (solo en modo prueba) sale un panel «Prueb
 ## Seguridad y privacidad
 - **Es sorpresa**: hasta el 6 de enero nadie ve qué hay dentro de cada carta o cofre, ni de quién es. Tampoco el dueño:
   la base de datos no devuelve los nombres hasta ese día.
-- No hay registro. Quien crea un portal recibe un **código de acceso** tipo `ABCD-EFGH`, que se guarda en su navegador.
-  Para entrar desde otro móvil: «¿Ya tienes un portal? Entra con tu código» → código del portal + código de acceso
+- No hay registro. Quien crea un portal recibe una **clave de dueño** tipo `ABCD-EFGH`, que se guarda en su navegador.
+  Para entrar desde otro móvil: «¿Ya tienes un portal? Entra con tu clave» → enlace (o código) del portal + clave de dueño
   (da igual mayúsculas, minúsculas o el guion). En la base de datos solo se guarda su huella sha256.
 - Las tablas no se pueden leer desde fuera: todo pasa por funciones `pt_*` que comprueban fecha, dueño y tamaños.
 - Las imágenes se reducen en el móvil (dibujos ~150 KB como mucho, fotos ~110 KB, firmas ~15 KB) y se guardan en la propia base de datos.
