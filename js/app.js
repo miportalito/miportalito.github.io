@@ -138,6 +138,7 @@ async function inicio() {
   const donar = /^[A-Za-z0-9_]{2,40}$/.test(kofi) ? 'https://ko-fi.com/' + kofi
     : /^https:\/\/(www\.)?(ko-fi\.com|buymeacoffee\.com)\/[A-Za-z0-9_]{2,40}\/?$/.test(kofi) ? kofi : '';
   if (donar) $$('[data-kofi]').forEach(a => { a.href = donar; a.hidden = false; });
+  preparaVisitas();
   escena.alTocar(tocaRegalo);
   escena.alPasar(pasaRegalo);
   escena.alFigura(bocadillo);
@@ -173,9 +174,37 @@ async function ruta() {
     est.clave = formatea(hash.get('k'));
     if (!RUTA_HASH) historial('replaceState', estado(), location.pathname + location.search);
   }
-  if (codigo) await cargaPortal(codigo);
-  else portada();
+  if (codigo) {
+    await cargaPortal(codigo);
+    cuenta(!est.portal ? '/no-existe' : est.portal.dueno ? '/mi-portal' : '/portal', !est.portal ? 'Portal que no existe' : est.portal.dueno ? 'Mi portal (dueño)' : 'Portal (invitado)');
+  } else { portada(); cuenta('/', 'Portada'); }
 }
+
+// ---------- visitas (GoatCounter, sin cookies) ----------
+// Solo si config.js trae el código de GoatCounter, y nunca en modo prueba. Se cuentan pantallas
+// («/portal», no el código de cada portal, y nunca la clave) y unos pocos momentos: portal abierto, carta...
+const visitas = [];
+function preparaVisitas() {
+  const codigo = String(CFG.goatcounter || '').trim().toLowerCase();
+  if (DEMO || !/^[a-z0-9-]{2,50}$/.test(codigo)) return;
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://gc.zgo.at/count.js';
+  s.dataset.goatcounter = `https://${codigo}.goatcounter.com/count`;
+  s.dataset.goatcounterSettings = JSON.stringify({ no_onload: true });
+  s.onload = () => { visitas.activo = true; visitas.splice(0).forEach(v => cuentaYa(v)); };
+  document.head.appendChild(s);
+  visitas.preparado = true;
+  // los clics que llevan fuera
+  $('#b-wa').addEventListener('click', () => suceso('compartir-whatsapp', 'Compartido por WhatsApp'));
+  $$('[data-kofi]').forEach(a => a.addEventListener('click', () => suceso('invitame-a-un-cafe', 'Invítame a un café')));
+}
+function cuentaYa(v) { try { window.goatcounter.count(v); } catch (e) { /* si no carga, no pasa nada */ } }
+function cuenta(path, title, event = false) {
+  if (!visitas.preparado) return;
+  const v = { path, title, event };
+  if (visitas.activo) cuentaYa(v); else visitas.push(v);
+}
+const suceso = (path, title) => cuenta(path, title, true);
 
 /** los Reyes de la portada: los de este año se quedan en el portal hasta el domingo siguiente al 6 de enero
     (el Bautismo del Señor, cuando acaba la Navidad); el lunes ya emprenden el viaje del año que viene */
@@ -230,7 +259,9 @@ function preparaFormularios() {
       historial(estado().dialogo ? 'replaceState' : 'pushState', {}, enlacePortal(r.codigo));
       rutaVista = r.codigo;
       cierra('#m-crear');
+      suceso('portal-creado', 'Portal creado');
       await cargaPortal(r.codigo);
+      cuenta('/mi-portal', 'Mi portal (dueño)');
       setTimeout(() => compartir(true), 900);
     } catch (x) { err.textContent = x.message; err.hidden = false; }
     b.disabled = false; b.textContent = 'Abrir mi portal';
@@ -794,6 +825,7 @@ async function enviaRegalo() {
   try {
     const g = { de, tipo: borrador.tipo, texto, imagen, forma: borrador.forma, color: borrador.color, lazo: borrador.lazo, estampado: borrador.estampado };
     const r = await api.dejarRegalo(p.codigo, g);
+    suceso(g.tipo === 'carta' ? 'carta-enviada' : 'cofre-dejado', g.tipo === 'carta' ? 'Carta enviada' : 'Cofre dejado (' + g.tipo + ')');
     const nuevo = { id: r.id, de, tipo: g.tipo, forma: g.forma, color: g.color, lazo: g.lazo, estampado: g.estampado, creado: new Date(ahora()).toISOString() };
     p.regalos.push(nuevo);
     ls.set('portalito-mi-nombre', de);

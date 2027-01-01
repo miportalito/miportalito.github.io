@@ -21,8 +21,9 @@
   // la plataforma de donativos, si la hay
   const plat = /buymeacoffee/i.test(limpio(cfg.kofi)) ? 'Buy Me a Coffee (Estados Unidos)' : 'Ko-fi (Reino Unido)';
   document.querySelectorAll('[data-plataforma]').forEach(el => { el.textContent = plat; });
-  // lo opcional (el titular, el NIF, los donativos, el correo en accesibilidad) solo se enseña si está puesto
+  // lo opcional (el titular, el NIF, los donativos, el contador de visitas, el correo en accesibilidad) solo se enseña si está puesto
   document.querySelectorAll('[data-si]').forEach(el => { el.hidden = !limpio(cfg[el.dataset.si]); });
+  document.querySelectorAll('[data-no]').forEach(el => { el.hidden = !!limpio(cfg[el.dataset.no]); });
   // «Volver» vuelve a donde estabas si vienes de Portalito
   const v = document.getElementById('volver');
   v.addEventListener('click', e => {
