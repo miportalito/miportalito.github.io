@@ -282,6 +282,10 @@ function preparaFormularios() {
 
   $('#b-info').addEventListener('click', () => abre('#m-info'));
   $('#b-invitar').addEventListener('click', () => compartir(false));
+  $('#b-historia').addEventListener('click', compartirHistoria);
+  $('#b-ics').addEventListener('click', () => { bajaCalendario(); suceso('recordatorio-calendario', 'Recordatorio en el calendario'); });
+  $('#b-gcal').addEventListener('click', () => suceso('recordatorio-calendario', 'Recordatorio en el calendario'));
+  $('#b-clave-wa').addEventListener('click', () => suceso('clave-whatsapp', 'Clave por WhatsApp'));
   $('#b-regalar').addEventListener('click', () => {
     const p = est.portal;
     if (p && ahora() >= Date.parse(p.abre)) { navega(urlCon()); return; }
@@ -315,7 +319,108 @@ function compartir(recien) {
   const bc = $('#b-compartir');
   bc.hidden = !navigator.share;
   bc.onclick = () => navigator.share({ title: 'Portal de ' + p.nombre, text: msg.replace(url, '').trim(), url }).catch(() => {});
+  // la clave, a uno mismo por WhatsApp (con el enlace que ya entra como dueño)
+  const dueno = enlaceDueno();
+  $('#b-clave-wa').href = 'https://wa.me/?text=' + encodeURIComponent(`Mi clave de dueño de Portalito: ${formatea(est.clave || '')}\nCon este enlace entro como dueño de mi Portal y abro mis cartas el 6 de enero: ${dueno}\n(No se la des a nadie.)`);
+  // el recordatorio del 6 de enero, solo para el dueño y mientras no se haya abierto
+  $('#c-recordar').hidden = !p.dueno || !est.clave || ahora() >= Date.parse(p.abre);
+  $('#b-gcal').href = googleCalendar();
+  $('#c-historia-ayuda').hidden = true;
   abre('#m-compartir');
+  historiaLista = null; setTimeout(() => preparaHistoria().catch(() => {}), 400);   // la imagen, lista antes de tocar el botón
+}
+
+// ---------- compartir en una historia de Instagram, recordatorio y clave ----------
+function enlaceDueno() {
+  const p = est.portal, k = est.clave ? formatea(est.clave) : '';
+  return enlacePortal(p.codigo) + (k ? (RUTA_HASH ? '&k=' : '#k=') + k : '');
+}
+// el aviso en el calendario: el 6 de enero a las 10 de la mañana (hora de Madrid), media hora
+function citaReyes() {
+  // en enero, Madrid va siempre a UTC+1: las 10 de allí son las 9 UTC
+  const p = est.portal, y = new Date(Date.parse(p.abre) + 12 * 3600e3).getUTCFullYear();
+  const ini = new Date(Date.UTC(y, 0, 6, 9)), fin = new Date(ini.getTime() + 30 * 60e3);
+  const z = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  return { ini: z(ini), fin: z(fin), titulo: 'Abre tu Portal de Reyes 👑',
+    texto: `Los Reyes ya han llegado a tu Portal: abre tus cartas y tus cofres. ${enlaceDueno()}\nEste enlace lleva tu clave de dueño: no lo compartas.` };
+}
+function googleCalendar() {
+  const c = citaReyes();
+  return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: c.titulo, dates: c.ini + '/' + c.fin, details: c.texto }).toString();
+}
+function bajaCalendario() {
+  const c = citaReyes(), p = est.portal, esc2 = t => t.replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Portalito//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+    `UID:portalito-${p.codigo}-${c.ini.slice(0, 4)}@miportalito`, 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''),
+    'DTSTART:' + c.ini, 'DTEND:' + c.fin, 'SUMMARY:' + esc2(c.titulo), 'DESCRIPTION:' + esc2(c.texto), 'URL:' + enlaceDueno(),
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc2(c.titulo), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) { location.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics); return; }   // el iPhone lo abre en Calendario
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  a.download = 'portalito-6-de-enero.ics'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+// la imagen de la historia (1080 × 1920): el cielo de ahora, la escena de frente y el nombre del Portal
+let historiaLista = null;
+const cargaImg = src => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; });
+async function preparaHistoria() {
+  const p = est.portal; if (!p || !escena) return null;
+  const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#272e58'; x.fillRect(0, 0, W, H);
+  for (const k of ['noche', 'tarde', 'dia']) {       // las mismas capas de cielo que se ven ahora, en vertical
+    const op = k === 'noche' ? 1 : +($('#cielo .' + k).style.opacity || 0); if (op < 0.02) continue;
+    const im = await cargaImg(`img/papel/cielo-${k}-v.webp`).catch(() => null); if (!im) continue;
+    const s = Math.max(W / im.width, H / im.height), w = im.width * s, h = im.height * s;
+    x.globalAlpha = op; x.drawImage(im, (W - w) / 2, (H - h) * 0.4, w, h);
+  }
+  x.globalAlpha = 1;
+  x.drawImage(escena.foto(W, H), 0, 0);
+  await Promise.all(['400 120px Fraunces', 'italic 400 60px Fraunces', '500 50px Inter', '600 44px Inter'].map(f => document.fonts.load(f))).catch(() => {});
+  const claro = document.documentElement.classList.contains('cielo-claro');
+  const tinta = claro ? '#1b2246' : '#fcf5e4', sombra = claro ? 'rgba(255,255,255,.55)' : 'rgba(20,22,50,.5)';
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = tinta; x.shadowColor = sombra; x.shadowBlur = 24;
+  x.font = 'italic 400 58px Fraunces, Georgia, serif'; x.globalAlpha = 0.9; x.fillText('Portalito', W / 2, 300); x.globalAlpha = 1;
+  // el nombre: tan grande como quepa, y en dos líneas si es muy largo
+  const titulo = 'Portal de ' + p.nombre; let t = 124, lineas = [titulo];
+  const mide = () => { x.font = `400 ${t}px Fraunces, Georgia, serif`; return Math.max(...lineas.map(l => x.measureText(l).width)); };
+  while (mide() > 960 && t > 84) t -= 4;
+  if (mide() > 960) { const pal = titulo.split(' '); let mejor = null;
+    for (let i = 1; i < pal.length; i++) { const l = [pal.slice(0, i).join(' '), pal.slice(i).join(' ')]; lineas = l; const m = mide(); if (!mejor || m < mejor.m) mejor = { l, m }; }
+    lineas = mejor ? mejor.l : [titulo]; while (mide() > 960 && t > 56) t -= 4; }
+  let y = 300 + 40 + t;
+  for (const l of lineas) { x.fillText(l, W / 2, y); y += t * 1.05; }
+  x.font = '500 50px Inter, system-ui, sans-serif'; x.shadowBlur = 16;
+  x.fillText('¿Me escribes una carta', W / 2, y + 30); x.fillText('para el Día de Reyes?', W / 2, y + 96);
+  // abajo, la invitación a tocar el enlace (el sticker se pone debajo)
+  x.shadowBlur = 20; x.shadowColor = 'rgba(20,22,50,.25)';
+  const txt = 'Toca el enlace y escríbeme', py = 1470; x.font = '600 46px Inter, system-ui, sans-serif';
+  const bw = x.measureText(txt).width + 96, bh = 104; x.fillStyle = 'rgba(250,246,238,.94)';
+  x.beginPath(); x.roundRect((W - bw) / 2, py - bh / 2, bw, bh, bh / 2); x.fill();
+  x.shadowBlur = 0; x.fillStyle = '#2b2a3a'; x.textBaseline = 'middle'; x.fillText(txt, W / 2, py + 2);
+  x.font = '500 34px Inter, system-ui, sans-serif'; x.fillStyle = tinta; x.shadowColor = sombra; x.shadowBlur = 14;
+  x.fillText('Se abre el ' + fechaLarga(Date.parse(p.abre)), W / 2, py + 100);
+  const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.9));
+  const nombre = 'portal-de-' + p.nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.jpg';
+  historiaLista = { codigo: p.codigo, archivo: new File([blob], nombre || 'portalito.jpg', { type: 'image/jpeg' }) };
+  return historiaLista;
+}
+async function compartirHistoria() {
+  const p = est.portal, b = $('#b-historia'), ayuda = $('#c-historia-ayuda'); if (!p) return;
+  const url = enlacePortal(p.codigo);
+  try { navigator.clipboard?.writeText(url).catch(() => {}); } catch (e) {}   // para pegarlo en el sticker de enlace
+  suceso('compartir-historia', 'Historia de Instagram');
+  let h = historiaLista && historiaLista.codigo === p.codigo ? historiaLista : null;
+  if (!h) { b.disabled = true; b.textContent = 'Preparando…'; try { h = await preparaHistoria(); } catch (e) {} b.disabled = false; b.textContent = 'Historia de Instagram'; }
+  if (!h) { aviso('No se ha podido preparar la imagen. Haz una captura de tu Portal y súbela.'); return; }
+  const pasos = 'En la historia, añade el sticker «Enlace» y pega tu enlace: ya lo tienes copiado.';
+  if (navigator.canShare?.({ files: [h.archivo] })) {
+    try { await navigator.share({ files: [h.archivo] }); ayuda.textContent = 'Si no lo has hecho aún: ' + pasos.charAt(0).toLowerCase() + pasos.slice(1); ayuda.hidden = false; return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(h.archivo); a.download = h.archivo.name;   // si no se puede compartir, se descarga
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  ayuda.textContent = 'Te hemos guardado la imagen. Súbela a tu historia de Instagram. ' + pasos; ayuda.hidden = false;
 }
 
 // borrar el Portal entero (solo el dueño): pide confirmación en la propia ventana

@@ -815,6 +815,19 @@ export function crearEscena(canvas) {
       renderer.toneMappingExposure = 1.04 * dia + 1.0 * tarde + 0.94 * noche;
       if (port.userData.luz) port.userData.luz.intensity = 2.2 + 1.6 * noche + 0.8 * tarde;
     },
-    pausa(si) { renderer.setAnimationLoop(si ? null : bucle); }
+    pausa(si) { renderer.setAnimationLoop(si ? null : bucle); },
+    /** una foto de la escena, de frente y vista entera, a w × h píxeles (para la historia de Instagram).
+     *  Se dibuja y se devuelve al momento, sin tocar la cámara de quien está mirando */
+    foto(w, h) {
+      const cam = camera.clone(), a = w / h;
+      cam.fov = 38; cam.aspect = a;
+      const tv = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), d = Math.max(7.0 / (tv * a), 8.9 / tv) * 0.94, by = BLANCO_MOVIL - 0.35;
+      cam.position.set(0, by + Math.cos(POL) * d, Math.sin(POL) * d); cam.lookAt(0, by, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      const antes = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio();
+      renderer.setPixelRatio(1); renderer.setSize(w, h, false); renderer.render(scene, cam);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(renderer.domElement, 0, 0);
+      renderer.setPixelRatio(pr); renderer.setSize(antes.x, antes.y, false); renderer.render(scene, camera);
+      return c;
+    }
   };
 }
