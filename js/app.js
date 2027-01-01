@@ -104,7 +104,14 @@ document.addEventListener('click', e => {
   if (c) c.closest('dialog').close();
   if (e.target.tagName === 'DIALOG') e.target.close();
 });
-function pantalla(id) { for (const p of $$(".pantalla")) p.hidden = p.id !== id; requestAnimationFrame(pintaCielo); }
+function pantalla(id) {
+  for (const p of $$(".pantalla")) p.hidden = p.id !== id;
+  // los buscadores solo guardan la portada: un Portal no aparece en Google aunque alguien publique su enlace
+  let m = document.querySelector('meta[name="robots"]');
+  if (!m) { m = document.createElement('meta'); m.name = 'robots'; document.head.appendChild(m); }
+  m.content = id === 'inicio' ? 'index, follow' : 'noindex, nofollow';
+  requestAnimationFrame(pintaCielo);
+}
 function urlCon(params = {}) {
   if (RUTA_HASH) return '#' + new URLSearchParams(params).toString();
   const u = new URL(location.origin + location.pathname);
@@ -515,6 +522,7 @@ async function cargaPortal(codigo) {
   if (!p.dueno) {
     if (est.clave) aviso('Esa clave no es de este Portal. Entras como invitado.');
     est.clave = null;
+    for (const g of p.regalos) g.de = null;   // quién ha escrito solo lo sabe el dueño
   } else guardaMio({ codigo: p.codigo, clave: formatea(est.clave), nombre: p.nombre });
   est.portal = p;
   est.abiertos = new Set(ls.get('portalito-abiertos-' + p.codigo, []));

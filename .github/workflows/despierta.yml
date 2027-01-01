@@ -1,4 +1,5 @@
-# Mantiene despierta la base de datos de Supabase.
+# Mantiene despierta la base de datos de Supabase, y de paso borra los Portales caducados
+# (90 días después de su Día de Reyes).
 #
 # Los proyectos gratis de Supabase se ponen en pausa si pasan una semana casi sin uso,
 # y Portalito solo se usa en Navidad. Esta tarea le hace una pregunta pequeñita cada
@@ -35,9 +36,14 @@ jobs:
           fi
           auth=()
           case "$key" in eyJ*) auth=(-H "Authorization: Bearer $key");; esac
-          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 -X POST "${url%/}/rest/v1/rpc/pt_ver_portal" \
-            -H "apikey: $key" "${auth[@]}" -H 'Content-Type: application/json' -d '{"codigo":"despierta"}')
-          echo "Supabase responde: $code"
+          code=$(curl -sS -o /tmp/r.json -w '%{http_code}' --max-time 60 -X POST "${url%/}/rest/v1/rpc/pt_despertar" \
+            -H "apikey: $key" "${auth[@]}" -H 'Content-Type: application/json' -d '{}')
+          if [ "$code" = 404 ]; then
+            echo "::warning::Falta la función pt_despertar: vuelve a pegar supabase.sql en el SQL Editor de Supabase y pulsa Run, para que los Portales viejos se borren solos."
+            code=$(curl -sS -o /tmp/r.json -w '%{http_code}' --max-time 60 -X POST "${url%/}/rest/v1/rpc/pt_ver_portal" \
+              -H "apikey: $key" "${auth[@]}" -H 'Content-Type: application/json' -d '{"codigo":"despierta"}')
+          fi
+          echo "Supabase responde: $code $(head -c 200 /tmp/r.json)"
           if [ "$code" = 404 ]; then
             echo "::error::Supabase está despierto, pero no encuentra las funciones de Portalito: pega supabase.sql en su SQL Editor y pulsa Run."
             exit 1

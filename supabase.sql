@@ -136,8 +136,9 @@ returns json language sql stable security definer set search_path = public, exte
     'ahora', now(),
     'dueno', (clave is not null and p.clave_hash = pt_huella(clave)),
     'regalos', coalesce((
-      -- es sorpresa: hasta el Día de Reyes no se dice de quién es cada regalo (a nadie, tampoco al dueño)
-      select json_agg(json_build_object('id', r.id, 'de', case when now() >= p.abre then r.de end, 'tipo', r.tipo, 'forma', r.forma,
+      -- es sorpresa: hasta el Día de Reyes no se dice de quién es cada regalo (a nadie, tampoco al dueño),
+      -- y desde ese día el nombre solo lo ve el dueño: quien visita el Portal no sabe quién ha escrito
+      select json_agg(json_build_object('id', r.id, 'de', case when now() >= p.abre and clave is not null and p.clave_hash = pt_huella(clave) then r.de end, 'tipo', r.tipo, 'forma', r.forma,
                                         'color', r.color, 'lazo', r.lazo, 'estampado', r.estampado, 'creado', r.creado) order by r.id)
       from pt_regalos r where r.portal_id = p.id), '[]'::json)
   ) end
@@ -236,6 +237,15 @@ grant execute on function public.pt_abrir_regalos(text, text) to anon;
 grant execute on function public.pt_quitar_regalo(text, text, bigint) to anon;
 revoke all on function public.pt_borrar_portal(text, text) from public;
 grant execute on function public.pt_borrar_portal(text, text) to anon;
+
+-- La tarea «Despertar Supabase» de GitHub llama a esta función cada tres días: así los Portales
+-- viejos se borran seguro a los 90 días, aunque nadie abra Portales nuevos. Solo borra lo caducado.
+create or replace function public.pt_despertar()
+returns json language sql volatile security definer set search_path = public as $$
+  select json_build_object('ok', true, 'borrados', public.pt_limpiar());
+$$;
+revoke all on function public.pt_despertar() from public;
+grant execute on function public.pt_despertar() to anon;
 
 -- Si tu proyecto tiene pg_cron (Database → Extensions), la limpieza corre además cada noche
 do $$

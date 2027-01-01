@@ -75,12 +75,13 @@ const demo = {
     await espera(250);
     const p = lee().portales[(codigo || '').toLowerCase()];
     if (!p) return null;
+    const dueno = !!clave && normaliza(clave) === normaliza(p.clave);
     return {
       codigo: p.codigo, nombre: p.nombre, abre: p.abre, creado: p.creado, ahora: new Date(ahora()).toISOString(),
-      dueno: !!clave && normaliza(clave) === normaliza(p.clave),
-      // es sorpresa: hasta el Día de Reyes no se dice de quién es cada regalo
+      dueno,
+      // es sorpresa: hasta el Día de Reyes no se dice de quién es cada regalo, y después solo se lo dice al dueño
       regalos: p.regalos.map(({ id, de, tipo, forma, color, lazo, estampado, creado }) =>
-        ({ id, de: ahora() >= Date.parse(p.abre) ? de : null, tipo, forma, color, lazo, estampado, creado }))
+        ({ id, de: ahora() >= Date.parse(p.abre) && dueno ? de : null, tipo, forma, color, lazo, estampado, creado }))
     };
   },
   async dejarRegalo(codigo, g) {
