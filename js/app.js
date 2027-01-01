@@ -434,18 +434,19 @@ async function abreHistoria() {
   suceso('compartir-historia', 'Historia de Instagram');
   const caja = $('#c-historia'), bC = $('#b-historia-compartir'), bG = $('#b-historia-guardar');
   let h = historiaLista && historiaLista.codigo === p.codigo ? historiaLista : null;
-  if (h && puedeCompartir(h)) {        // lo normal en el móvil: directo a Instagram
+  // la primera vez se enseñan los pasos antes de abrir Instagram; luego ya va directo
+  if (h && puedeCompartir(h) && localStorage.getItem('portalito-historia-vista')) {
     muestraPasos(h);
-    aviso('Enlace copiado. En la historia: sticker «Enlace» y pegar.', { ms: 6000 });
+    aviso('Enlace copiado. En Instagram: sticker «Enlace» y Pegar.', { ms: 6000 });
     navigator.share({ files: [h.archivo] }).catch(e => { if (!e || e.name !== 'AbortError') aviso('Tu móvil no deja compartirla desde aquí: guárdala y súbela desde Instagram.', { ms: 4200 }); });
     return;
   }
-  aviso('Enlace copiado: lo pegarás en el sticker «Enlace»');
+  aviso('Enlace copiado. Lee los pasos y toca «Abrir Instagram».', { ms: 4500 });
   caja.hidden = false; caja.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   if (!h) {
     bC.disabled = bG.disabled = true; bC.textContent = 'Preparando…';
     h = await preparaHistoria().catch(() => null);
-    bC.disabled = bG.disabled = false; bC.textContent = 'Compartir en Instagram';
+    bC.disabled = bG.disabled = false; bC.textContent = 'Abrir Instagram';
   }
   if (!h) { caja.hidden = true; aviso('No se ha podido preparar la imagen. Haz una captura de tu Portal y súbela.'); return; }
   muestraPasos(h);
@@ -455,12 +456,14 @@ function muestraPasos(h) {
   $('#c-historia-img').src = h.url; caja.hidden = false;
   bC.hidden = !puedeCompartir(h);
   $('#c-historia-paso1').innerHTML = bC.hidden
-    ? (matchMedia('(pointer: coarse)').matches ? 'Guarda la imagen y súbela a <b>tu historia</b> desde Instagram.' : 'Las historias se suben desde el móvil: abre tu Portal allí, o guarda la imagen y pásatela.')
-    : 'Elige Instagram → <b>Tu historia</b>.';
+    ? (matchMedia('(pointer: coarse)').matches ? 'Toca <b>Guardar la imagen</b> y súbela a tu <b>historia</b> desde Instagram.' : 'Las historias se suben desde el móvil: abre tu Portal allí, o guarda la imagen y pásatela.')
+    : 'Toca <b>Abrir Instagram</b> y elige <b>Historia</b>.';
   caja.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 function compartirImagen() {
   const h = historiaLista; if (!h) return;
+  try { localStorage.setItem('portalito-historia-vista', '1'); } catch (e) {}
+  copiaYa(enlacePortal(h.codigo));   // por si has copiado otra cosa mientras leías los pasos
   navigator.share({ files: [h.archivo] }).catch(e => { if (!e || e.name !== 'AbortError') aviso('Tu móvil no deja compartirla desde aquí: guárdala y súbela desde Instagram.', { ms: 4200 }); });
 }
 function guardarImagen() {
