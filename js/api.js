@@ -36,7 +36,8 @@ async function rpc(fn, args) {
   try { data = txt ? JSON.parse(txt) : null; } catch (e) { /* */ }
   if (!r.ok) {
     if (r.status === 404 && data && /function|schema cache/i.test(data.message || '')) throw new Error('Falta preparar la base de datos (ejecuta portalito/supabase.sql en Supabase).');
-    throw new Error((data && (data.message || data.hint)) || 'Algo ha fallado (' + r.status + ')');
+    // los avisos de la base de datos, con «Portal» en mayúscula como en el resto de la web
+    throw new Error(((data && (data.message || data.hint)) || 'Algo ha fallado (' + r.status + ')').replace(/\bportal(es)?\b/g, 'Portal$1'));
   }
   return data;
 }
@@ -85,8 +86,8 @@ const demo = {
   async dejarRegalo(codigo, g) {
     await espera(500);
     const db = lee(), p = db.portales[codigo];
-    if (!p) throw new Error('Ese portal no existe');
-    if (ahora() >= Date.parse(p.abre)) throw new Error('Los Reyes ya pasaron por este portal: ya no se pueden dejar regalos');
+    if (!p) throw new Error('Ese Portal no existe');
+    if (ahora() >= Date.parse(p.abre)) throw new Error('Los Reyes ya pasaron por este Portal: ya no se pueden dejar regalos');
     if (g.tipo === 'carta' && (!g.texto || !g.imagen)) throw new Error('A la carta le falta el texto o la firma');
     const id = db.n++;
     p.regalos.push({ id, ...g, creado: new Date(ahora()).toISOString() });
@@ -96,18 +97,18 @@ const demo = {
   async abrirRegalos(codigo, clave) {
     await espera(300);
     const p = lee().portales[codigo];
-    if (!p || normaliza(p.clave) !== normaliza(clave)) throw new Error('Solo quien abrió el portal puede abrir sus regalos');
+    if (!p || normaliza(p.clave) !== normaliza(clave)) throw new Error('Solo quien abrió el Portal puede abrir sus regalos');
     if (ahora() < Date.parse(p.abre)) throw new Error('Todavía no: los regalos se abren el 6 de enero');
     return p.regalos.map(({ id, de, texto, imagen }) => ({ id, de, texto, imagen }));
   },
   async quitarRegalo(codigo, clave, id) {
     const db = lee(), p = db.portales[codigo];
-    if (!p || normaliza(p.clave) !== normaliza(clave)) throw new Error('Solo quien abrió el portal puede quitar regalos');
+    if (!p || normaliza(p.clave) !== normaliza(clave)) throw new Error('Solo quien abrió el Portal puede quitar regalos');
     p.regalos = p.regalos.filter(r => r.id !== id); try { guarda(db); } catch (e) { /* */ } return true;
   },
   async borrarPortal(codigo, clave) {
     const db = lee(), p = db.portales[codigo];
-    if (!p || normaliza(p.clave) !== normaliza(clave)) throw new Error('Solo quien abrió el portal puede borrarlo');
+    if (!p || normaliza(p.clave) !== normaliza(clave)) throw new Error('Solo quien abrió el Portal puede borrarlo');
     delete db.portales[codigo]; try { guarda(db); } catch (e) { /* */ } return true;
   }
 };

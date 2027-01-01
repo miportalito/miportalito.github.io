@@ -104,7 +104,7 @@ begin
     raise exception 'El nombre debe tener entre 1 y 40 letras';
   end if;
   if (select count(*) from pt_portales where creado > now() - interval '1 minute') > 40 then
-    raise exception 'Hay muchísima gente abriendo portales. Prueba en un minuto';
+    raise exception 'Hay muchísima gente abriendo Portales. Prueba en un minuto';
   end if;
   perform pt_limpiar();   -- de paso, se borran los portales viejos (ver pt_limpiar)
   for i in 1..8 loop
@@ -155,10 +155,10 @@ declare
   t text := nullif(btrim(coalesce(texto,'')), '');
 begin
   select * into p from pt_portales x where x.codigo = lower(btrim(pt_dejar_regalo.codigo));
-  if p.id is null then raise exception 'Ese portal no existe'; end if;
-  if now() >= p.abre then raise exception 'Los Reyes ya pasaron por este portal: ya no se pueden dejar regalos'; end if;
+  if p.id is null then raise exception 'Ese Portal no existe'; end if;
+  if now() >= p.abre then raise exception 'Los Reyes ya pasaron por este Portal: ya no se pueden dejar regalos'; end if;
   if (select count(*) from pt_regalos r where r.portal_id = p.id) >= 300 then
-    raise exception 'Este portal ya está llenísimo de regalos';
+    raise exception 'Este Portal ya está llenísimo de regalos';
   end if;
   if (select count(*) from pt_regalos r where r.portal_id = p.id and r.creado > now() - interval '10 minutes') >= 30 then
     raise exception 'Demasiados regalos seguidos. Espera unos minutos';
@@ -192,7 +192,7 @@ returns json language plpgsql stable security definer set search_path = public, 
 declare p pt_portales;
 begin
   select * into p from pt_portales x where x.codigo = lower(btrim(pt_abrir_regalos.codigo));
-  if p.id is null or p.clave_hash <> pt_huella(clave) then raise exception 'Solo quien abrió el portal puede abrir sus regalos'; end if;
+  if p.id is null or p.clave_hash <> pt_huella(clave) then raise exception 'Solo quien abrió el Portal puede abrir sus regalos'; end if;
   if now() < p.abre then raise exception 'Todavía no: los regalos se abren el 6 de enero'; end if;
   return coalesce((select json_agg(json_build_object('id', r.id, 'de', r.de, 'texto', r.texto, 'imagen', r.imagen) order by r.id)
                    from pt_regalos r where r.portal_id = p.id), '[]'::json);
@@ -205,7 +205,7 @@ returns boolean language plpgsql volatile security definer set search_path = pub
 declare p pt_portales;
 begin
   select * into p from pt_portales x where x.codigo = lower(btrim(pt_quitar_regalo.codigo));
-  if p.id is null or p.clave_hash <> pt_huella(clave) then raise exception 'Solo quien abrió el portal puede quitar regalos'; end if;
+  if p.id is null or p.clave_hash <> pt_huella(clave) then raise exception 'Solo quien abrió el Portal puede quitar regalos'; end if;
   delete from pt_regalos r where r.portal_id = p.id and r.id = pt_quitar_regalo.id;
   return found;
 end;
@@ -217,7 +217,7 @@ returns boolean language plpgsql volatile security definer set search_path = pub
 declare p pt_portales;
 begin
   select * into p from pt_portales x where x.codigo = lower(btrim(pt_borrar_portal.codigo));
-  if p.id is null or p.clave_hash <> pt_huella(clave) then raise exception 'Solo quien abrió el portal puede borrarlo'; end if;
+  if p.id is null or p.clave_hash <> pt_huella(clave) then raise exception 'Solo quien abrió el Portal puede borrarlo'; end if;
   delete from pt_portales x where x.id = p.id;   -- los regalos se van con él (on delete cascade)
   return true;
 end;

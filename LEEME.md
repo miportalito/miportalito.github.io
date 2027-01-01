@@ -61,7 +61,7 @@ Si `config.js` no tiene URL o clave, la app funciona en **modo prueba**: todo se
 
 **Antes de lanzar:**
 - Rellena en `config.js` `titular` (tu nombre y apellidos) y `contacto` (un email). Salen en `legal.html` (aviso legal y
-  privacidad). Mientras estén vacíos, la página muestra «[RELLENAR: …]». `nif` es opcional: solo se muestra si lo pones.
+  privacidad). Si están vacíos, esas líneas no se muestran. `nif` es opcional: solo se muestra si lo pones.
 - Vuelve a pegar `supabase.sql` en el SQL Editor. Trae `pt_borrar_portal`, para que el dueño borre su Portal, y `pt_limpiar`,
   que borra los Portales 90 días después de su Día de Reyes.
 
