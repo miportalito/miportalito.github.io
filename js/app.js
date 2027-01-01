@@ -282,7 +282,9 @@ function preparaFormularios() {
 
   $('#b-info').addEventListener('click', () => abre('#m-info'));
   $('#b-invitar').addEventListener('click', () => compartir(false));
-  $('#b-historia').addEventListener('click', compartirHistoria);
+  $('#b-historia').addEventListener('click', abreHistoria);
+  $('#b-historia-compartir').addEventListener('click', compartirImagen);
+  $('#b-historia-guardar').addEventListener('click', guardarImagen);
   $('#b-ics').addEventListener('click', () => { bajaCalendario(); suceso('recordatorio-calendario', 'Recordatorio en el calendario'); });
   $('#b-gcal').addEventListener('click', () => suceso('recordatorio-calendario', 'Recordatorio en el calendario'));
   $('#b-clave-wa').addEventListener('click', () => suceso('clave-whatsapp', 'Clave por WhatsApp'));
@@ -325,7 +327,7 @@ function compartir(recien) {
   // el recordatorio del 6 de enero, solo para el dueño y mientras no se haya abierto
   $('#c-recordar').hidden = !p.dueno || !est.clave || ahora() >= Date.parse(p.abre);
   $('#b-gcal').href = googleCalendar();
-  $('#c-historia-ayuda').hidden = true;
+  $('#c-historia').hidden = true;
   abre('#m-compartir');
   historiaLista = null; setTimeout(() => preparaHistoria().catch(() => {}), 400);   // la imagen, lista antes de tocar el botón
 }
@@ -393,34 +395,49 @@ async function preparaHistoria() {
   x.font = '500 50px Inter, system-ui, sans-serif'; x.shadowBlur = 16;
   x.fillText('¿Me escribes una carta', W / 2, y + 30); x.fillText('para el Día de Reyes?', W / 2, y + 96);
   // abajo, la invitación a tocar el enlace (el sticker se pone debajo)
-  x.shadowBlur = 20; x.shadowColor = 'rgba(20,22,50,.25)';
-  const txt = 'Toca el enlace y escríbeme', py = 1470; x.font = '600 46px Inter, system-ui, sans-serif';
+  x.font = '500 36px Inter, system-ui, sans-serif'; x.fillStyle = tinta; x.shadowColor = sombra; x.shadowBlur = 14;
+  x.fillText('Se abre el ' + fechaLarga(Date.parse(p.abre)), W / 2, 1378);
+  x.shadowColor = 'rgba(20,22,50,.25)'; x.shadowBlur = 20;
+  const txt = 'Toca el enlace de aquí abajo ↓', py = 1460; x.font = '600 46px Inter, system-ui, sans-serif';
   const bw = x.measureText(txt).width + 96, bh = 104; x.fillStyle = 'rgba(250,246,238,.94)';
-  x.beginPath(); x.roundRect((W - bw) / 2, py - bh / 2, bw, bh, bh / 2); x.fill();
+  { const l = (W - bw) / 2, r = bh / 2, t0 = py - r;    // una píldora (sin roundRect, que los iPhone viejos no tienen)
+    x.beginPath(); x.moveTo(l + r, t0); x.lineTo(l + bw - r, t0); x.arc(l + bw - r, py, r, -Math.PI / 2, Math.PI / 2);
+    x.lineTo(l + r, t0 + bh); x.arc(l + r, py, r, Math.PI / 2, Math.PI * 1.5); x.closePath(); x.fill(); }
   x.shadowBlur = 0; x.fillStyle = '#2b2a3a'; x.textBaseline = 'middle'; x.fillText(txt, W / 2, py + 2);
-  x.font = '500 34px Inter, system-ui, sans-serif'; x.fillStyle = tinta; x.shadowColor = sombra; x.shadowBlur = 14;
-  x.fillText('Se abre el ' + fechaLarga(Date.parse(p.abre)), W / 2, py + 100);
   const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.9));
   const nombre = 'portal-de-' + p.nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.jpg';
-  historiaLista = { codigo: p.codigo, archivo: new File([blob], nombre || 'portalito.jpg', { type: 'image/jpeg' }) };
+  if (historiaLista && historiaLista.url) URL.revokeObjectURL(historiaLista.url);
+  historiaLista = { codigo: p.codigo, archivo: new File([blob], nombre || 'portalito.jpg', { type: 'image/jpeg' }), url: URL.createObjectURL(blob) };
   return historiaLista;
 }
-async function compartirHistoria() {
-  const p = est.portal, b = $('#b-historia'), ayuda = $('#c-historia-ayuda'); if (!p) return;
-  const url = enlacePortal(p.codigo);
-  try { navigator.clipboard?.writeText(url).catch(() => {}); } catch (e) {}   // para pegarlo en el sticker de enlace
+// primero copia el enlace y enseña los pasos; compartir la imagen va en otro toque (así el móvil lo deja abrir)
+async function abreHistoria() {
+  const p = est.portal; if (!p) return;
+  copia(enlacePortal(p.codigo), 'Enlace copiado: lo pegarás en el sticker «Enlace»');
   suceso('compartir-historia', 'Historia de Instagram');
+  const caja = $('#c-historia'), bC = $('#b-historia-compartir'), bG = $('#b-historia-guardar');
+  caja.hidden = false; caja.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   let h = historiaLista && historiaLista.codigo === p.codigo ? historiaLista : null;
-  if (!h) { b.disabled = true; b.textContent = 'Preparando…'; try { h = await preparaHistoria(); } catch (e) {} b.disabled = false; b.textContent = 'Historia de Instagram'; }
-  if (!h) { aviso('No se ha podido preparar la imagen. Haz una captura de tu Portal y súbela.'); return; }
-  const pasos = 'En la historia, añade el sticker «Enlace» y pega tu enlace: ya lo tienes copiado.';
-  if (navigator.canShare?.({ files: [h.archivo] })) {
-    try { await navigator.share({ files: [h.archivo] }); ayuda.textContent = 'Si no lo has hecho aún: ' + pasos.charAt(0).toLowerCase() + pasos.slice(1); ayuda.hidden = false; return; }
-    catch (e) { if (e && e.name === 'AbortError') return; }
+  if (!h) {
+    bC.disabled = bG.disabled = true; bC.textContent = 'Preparando…';
+    h = await preparaHistoria().catch(() => null);
+    bC.disabled = bG.disabled = false; bC.textContent = 'Compartir la imagen';
   }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(h.archivo); a.download = h.archivo.name;   // si no se puede compartir, se descarga
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  ayuda.textContent = 'Te hemos guardado la imagen. Súbela a tu historia de Instagram. ' + pasos; ayuda.hidden = false;
+  if (!h) { caja.hidden = true; aviso('No se ha podido preparar la imagen. Haz una captura de tu Portal y súbela.'); return; }
+  $('#c-historia-img').src = h.url;
+  bC.hidden = !(navigator.canShare && navigator.canShare({ files: [h.archivo] }));
+  if (bC.hidden) $('#c-historia-paso1').innerHTML = 'Toca <b>Guardar la imagen</b> y súbela a <b>tu historia</b> desde Instagram.';
+  caja.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function compartirImagen() {
+  const h = historiaLista; if (!h) return;
+  navigator.share({ files: [h.archivo] }).catch(e => { if (!e || e.name !== 'AbortError') aviso('Tu móvil no deja compartirla desde aquí: guárdala y súbela desde Instagram.', { ms: 4200 }); });
+}
+function guardarImagen() {
+  const h = historiaLista; if (!h) return;
+  const a = document.createElement('a'); a.href = h.url; a.download = h.archivo.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  aviso('Imagen guardada. Si no la ves, mantén pulsada la miniatura y elige «Guardar».', { ms: 4200 });
 }
 
 // borrar el Portal entero (solo el dueño): pide confirmación en la propia ventana

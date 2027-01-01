@@ -267,6 +267,13 @@ img.firma-img { display: block; margin: 4px 0 0 auto; max-width: 62%; max-height
 .rol b { color: var(--tinta); }
 .rol button { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--tinta); cursor: pointer;
   text-decoration: underline; text-underline-offset: 3px; }
+.historia { display: grid; grid-template-columns: 92px 1fr; gap: 10px 14px; margin-top: 12px; padding: 12px; border-radius: 18px; background: var(--campo); }
+.historia[hidden] { display: none; }
+.historia img { width: 92px; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 10px; background: #dfe7f3; box-shadow: 0 2px 10px rgba(30,30,60,.15); }
+.historia ol { margin: 0; padding-left: 18px; font-size: .84rem; line-height: 1.4; color: var(--suave); align-self: center; }
+.historia li + li { margin-top: 4px; }
+.historia b { color: var(--tinta); font-weight: 600; }
+.historia .botonera { grid-column: 1 / -1; }
 .pie-legal a.propio { font-size: .8rem; font-weight: 600; color: var(--tinta); background: rgba(255,255,255,.86); padding: 4px 12px; }
 .pie-legal a.cafe { background: none; padding: 3px 6px; color: #3b3744; text-shadow: 0 0 6px rgba(250,246,238,.9), 0 0 2px rgba(250,246,238,.9); }
 .pie-legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: -4px; }
