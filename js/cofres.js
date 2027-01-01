@@ -531,8 +531,7 @@ function dibujaBuzon(conCartas) {
   // placa
   h.pieza(rr(78, 154, 100, 50, 7), '#f7efdc', { alto: 0.7 });
   const x = h.x; x.save(); x.fillStyle = ROJO_O; x.textAlign = 'center';
-  x.font = '700 17px Georgia, "Times New Roman", serif'; x.fillText('CARTAS', 128, 177);
-  x.font = 'italic 13px Georgia, "Times New Roman", serif'; x.fillText('a los Reyes Magos', 128, 195); x.restore();
+  x.font = '700 21px Georgia, "Times New Roman", serif'; x.fillText('CARTAS', 128, 187); x.restore();
   for (const [a, b] of [[74, 120], [182, 120]]) h.pieza(estrella(a, b, 7), '#f1cd6a', { alto: 0.5, sil: false });
   oroPieza(h, rr(60, 212, 136, 12, 4), { alto: 0.6 });
   return h.termina();

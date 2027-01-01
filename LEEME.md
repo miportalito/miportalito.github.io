@@ -1,4 +1,4 @@
-# Portalito · un portal de Belén lleno de regalos
+# Portalito · cartas de los tuyos para el Día de Reyes
 
 Cada persona abre su **Portal de (nombre)**, comparte el enlace y su gente le deja regalos junto al pesebre:
 - una **carta al buzón real** (hasta 600 caracteres), en un sobre con lacre y **firmada a mano**: la firma se dibuja

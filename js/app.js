@@ -199,7 +199,7 @@ function pintaAbreNuevo() {
 
 function portada() {
   pantalla('inicio');
-  document.title = 'Portalito · Un portal de Belén lleno de regalos';
+  document.title = 'Portalito · Cartas de los tuyos para el Día de Reyes';
   escena.encuadre();
   escena.setViaje(viaje(proximoReyes(), ahora()));
   escena.setRegalos([]);
@@ -576,7 +576,7 @@ async function tocaBuzon() {
     else if (!n) txt = abierto ? 'Este año no ha llegado ninguna carta.' : `Todavía está vacío. Las cartas se echan aquí, firmadas a mano, y ${esc(p.nombre)} las leerá el ${esc(fechaLarga(abreT))}.`;
     else txt = `Dentro hay ${cuantas}${mias ? (mias === n ? (n === 1 ? ', la tuya' : ', todas tuyas') : ` (${mias === 1 ? 'una es tuya' : mias + ' son tuyas'})`) : ''}. ${n === 1 ? 'Está cerrada' : 'Están cerradas'}, y hasta el Día de Reyes nadie sabe de quién ${n === 1 ? 'es' : 'son'}. Se abrirá el ${esc(fechaLarga(abreT))}.`;
     const lista = p.dueno && !abierto && n ? `<ul class="lista-cartas">${cartas.map((g, k) => `<li><span>${g.de ? 'De: ' + esc(g.de) : 'Carta ' + (k + 1)}</span><button class="enlace-quitar" data-quitar="${esc(g.id)}">Retirar</button></li>`).join('')}</ul>` : '';
-    v.innerHTML = `<span class="etiqueta">Buzón real</span><h2>Cartas a los Reyes</h2><p class="sub">${txt}</p>
+    v.innerHTML = `<span class="etiqueta">Buzón real</span><h2>${p.dueno ? 'Tus cartas' : 'Cartas para ' + esc(p.nombre)}</h2><p class="sub">${txt}</p>
       ${!abierto && n ? `<p class="cuenta">${esc((faltan(abreT, t) || '').replace(/^./, c => c.toUpperCase()))}</p>` : ''}${lista}
       ${!abierto ? '<button class="btn" id="v-escribir">Escribir una carta</button>' : ''}`;
     $$('#v-cuerpo [data-quitar]').forEach(b => botonQuitar(b, cartas.find(g => String(g.id) === b.dataset.quitar)));
