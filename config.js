@@ -13,7 +13,7 @@ window.PORTALITO_CFG = {
   supabaseUrl: "https://cokiminkczwyzckwymai.supabase.co",
   supabaseKey: "sb_publishable_ppxoNoREH_kTvZ6En7_YqA_Lze-2ACN",
   kofi: "",
-  goatcounter: "",
+  goatcounter: "portalito",
   titular: "",
   contacto: "portalito.reyes@gmail.com",
   nif: ""
