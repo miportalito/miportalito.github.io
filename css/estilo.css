@@ -282,7 +282,8 @@ img.firma-img { display: block; margin: 4px 0 0 auto; max-width: 62%; max-height
 .historia b { color: var(--tinta); font-weight: 600; }
 .historia .botonera { grid-column: 1 / -1; }
 .pie-legal a.propio { font-size: .8rem; font-weight: 600; color: var(--tinta); background: rgba(255,255,255,.86); padding: 4px 12px; }
-.pie-legal a.cafe { background: none; padding: 3px 6px; color: #3b3744; text-shadow: 0 0 6px rgba(250,246,238,.9), 0 0 2px rgba(250,246,238,.9); }
+.pie-legal a.cafe { display: inline-flex; align-items: center; gap: 5px; }
+.pie-legal a.cafe svg { width: 14px; height: 14px; flex: none; color: #a8524a; }
 .pie-legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: -4px; }
 .pie-legal a { font-size: .74rem; color: #3b3744; background: rgba(250,246,238,.62); padding: 3px 10px; border-radius: 99px; text-decoration: none; }
 .pie-legal a:hover { text-decoration: underline; text-underline-offset: 3px; }
