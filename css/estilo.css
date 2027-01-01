@@ -126,6 +126,10 @@ dialog h2 { font-family: var(--serif); font-weight: 400; font-size: 1.85rem; lin
 .vista-abre { color: var(--suave); font-size: .86rem; margin: 0 0 18px; }
 .vista-nombre em { font-family: var(--serif); font-style: italic; color: var(--tinta); font-size: 1.1rem; }
 .nota { font-size: .84rem; color: var(--suave); text-align: center; margin: 12px 0 0; }
+.ventajas { list-style: none; padding: 0; margin: 4px 0 18px; display: grid; gap: 7px; }
+.ventajas li { position: relative; padding-left: 26px; font-size: .92rem; }
+.ventajas li::before { content: "✓"; position: absolute; left: 4px; top: 0; font-weight: 700; color: #b8862e; }
+.enlace-suave { background: none; border: 0; padding: 4px 8px; font: inherit; color: var(--suave); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .error { color: #9e3b35; font-size: .9rem; margin: 6px 0 14px; }
 .mini-titulo { font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); margin: 18px 0 10px; }
 .mini-titulo span { text-transform: none; letter-spacing: 0; color: var(--tinta); margin-left: 6px; font-size: .9rem; }

@@ -247,7 +247,31 @@ function portada() {
     .map(m => `<a href="${esc(enlacePortal(m.codigo))}">Portal de ${esc(m.nombre)}</a>`).join('');
 }
 
-function abreCrear() { pintaAbreNuevo(); abre('#m-crear'); setTimeout(() => $('#i-nombre').focus(), 80); }
+function abreCrear() {
+  const i = $('#i-nombre');
+  if (!i.value.trim()) i.value = String(ls.get('portalito-mi-nombre', '') || '').trim().slice(0, 40);   // el nombre con el que firmaste
+  $('#v-nombre').textContent = 'Portal de ' + (i.value.trim() || 'Lucía');
+  pintaAbreNuevo(); abre('#m-crear'); setTimeout(() => i.focus(), 80);
+}
+/** después de escribir a alguien: «¿y a ti, quién te escribe?» */
+function invitaATuyo() {
+  if (est.tuyoVisto || $$('dialog[open]').length) return;
+  est.tuyoVisto = true;
+  const a = abreNuevo(), dias = Math.max(0, Math.ceil((a - ahora()) / DIA));
+  $('#t-dias').textContent = new Date(a).getFullYear() === new Date(ahora()).getFullYear()
+    ? (dias <= 1 ? 'Aún llegas: los Reyes vienen mañana' : `Aún llegas: faltan ${dias} días para Reyes`)
+    : 'Ábrelo ya y tu gente tendrá todo el año para escribirte';
+  abre('#m-tuyo');
+  suceso('invitacion-abre-el-tuyo', 'Le proponemos abrir el suyo');
+}
+/** pasar Portalito a alguien, para que abra el suyo */
+function recomienda() {
+  const url = new URL(urlCon(), location.href).href;
+  const texto = 'Mira esto: abres tu Portal de Belén y tu gente te deja cartas, dibujos y fotos que abres el Día de Reyes 👑 Es gratis y sin cuenta.';
+  suceso('recomendar-portalito', 'Recomendar Portalito');
+  if (navigator.share) { navigator.share({ title: 'Portalito', text: texto, url }).catch(() => {}); return; }
+  window.open('https://wa.me/?text=' + encodeURIComponent(texto + ' ' + url), '_blank', 'noopener');
+}
 function preparaFormularios() {
   $('#b-crear').addEventListener('click', abreCrear);
   $('#i-nombre').addEventListener('input', e => { $('#v-nombre').textContent = 'Portal de ' + (e.target.value.trim() || 'Lucía'); });
@@ -293,11 +317,14 @@ function preparaFormularios() {
   $('#b-historia-compartir').addEventListener('click', compartirImagen);
   $('#b-historia-guardar').addEventListener('click', guardarImagen);
   $('#b-ics').addEventListener('click', () => { bajaCalendario(); suceso('recordatorio-calendario', 'Recordatorio en el calendario'); });
+  $('#b-recomendar').addEventListener('click', recomienda);
+  $('#b-tuyo').addEventListener('click', () => { suceso('abre-el-tuyo', 'Abre el suyo tras escribir'); abreCrear(); cierra('#m-tuyo'); });
+  $('#b-tuyo-no').addEventListener('click', () => cierra('#m-tuyo'));
   $('#b-gcal').addEventListener('click', () => suceso('recordatorio-calendario', 'Recordatorio en el calendario'));
   $('#b-clave-wa').addEventListener('click', () => suceso('clave-whatsapp', 'Clave por WhatsApp'));
   $('#b-regalar').addEventListener('click', () => {
     const p = est.portal;
-    if (p && ahora() >= Date.parse(p.abre)) { navega(urlCon()); return; }
+    if (p && ahora() >= Date.parse(p.abre)) { abreCrear(); return; }   // ya es Reyes: «Abrir mi propio Portal»
     empiezaRegalo('carta');
   });
   $('#b-cofre').addEventListener('click', () => empiezaRegalo(ultimoCofre));
@@ -690,7 +717,7 @@ async function tocaRegalo(g) {
 
   if (!p.dueno) {
     v.innerHTML = `<h2>Es para ${esc(p.nombre)}</h2><p class="sub">Solo quien abrió el Portal puede abrir sus regalos.</p>
-      <a class="btn" href="${esc(urlCon())}">Abrir mi propio Portal</a>`;
+      <a class="btn" href="${esc(urlCon())}" data-crear>Abrir mi propio Portal</a>`;
     abre('#m-ver');
     return;
   }
@@ -1026,9 +1053,7 @@ async function enviaRegalo() {
     setTimeout(() => aviso(carta
       ? `Tu carta ya está en el buzón real. ${esc(p.nombre)} la leerá el ${esc(fechaLarga(Date.parse(p.abre)))}.`
       : `Tu cofre ya está junto al pesebre. ${esc(p.nombre)} lo abrirá el ${esc(fechaLarga(Date.parse(p.abre)))}.`, { magia: true }), carta ? 1500 : 900);
-    if (!p.dueno && !misPortales().some(m => !!m.demo === DEMO)) {
-      setTimeout(() => aviso(`¿Y tú? <a href="${esc(urlCon())}" data-crear>Abre tu propio Portal</a>`, { ms: 9000 }), 5600);
-    }
+    if (!p.dueno && !misPortales().some(m => !!m.demo === DEMO)) setTimeout(invitaATuyo, carta ? 5200 : 4600);
   } catch (x) { muestraError('#e-fase3', x.message); }
   b.disabled = false; b.textContent = carta ? 'Echarla al buzón' : 'Dejarlo en el Portal';
 }

@@ -142,6 +142,11 @@
     <p class="ayuda">Un aviso en tu calendario el <span class="f-abre">6 de enero</span> a las 10 de la mañana, con el enlace para abrir tus cartas.</p>
     <div class="botonera"><button class="btn claro" id="b-ics">Calendario del móvil</button><a class="btn claro" id="b-gcal" target="_blank" rel="noopener">Google Calendar</a></div>
   </div>
+  <div class="acceso" id="c-recomendar">
+    <p class="mini-titulo">¿A quién más le haría ilusión?</p>
+    <p class="ayuda">Pásale Portalito y que abra su propio Portal.</p>
+    <div class="botonera"><button class="btn claro" id="b-recomendar">Recomendar Portalito</button></div>
+  </div>
   <div class="borrar-caja" id="c-borrar-caja" hidden>
     <button class="enlace-quitar" id="b-borrar-portal">Borrar mi Portal y todos sus regalos</button>
     <div class="borrar-seguro" id="c-borrar-seguro" hidden>
@@ -224,6 +229,20 @@
     <p class="error" id="e-fase3" hidden></p>
     <div class="pie-ventana"><button class="btn claro" data-ant>Atrás</button><button class="btn" id="r-enviar">Dejarlo en el Portal</button></div>
   </div>
+</dialog>
+
+<dialog id="m-tuyo" class="ventana">
+  <button class="cerrar" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <span class="etiqueta">Ahora te toca a ti</span>
+  <h2>¿Y a ti, quién te escribe?</h2>
+  <p class="sub">Abre tu propio Portal y que tu gente te deje cartas, dibujos y fotos. Los abres tú el Día de Reyes.</p>
+  <ul class="ventajas">
+    <li>Gratis y sin crear cuenta</li>
+    <li>Listo en diez segundos</li>
+    <li id="t-dias">Aún llegas a Reyes</li>
+  </ul>
+  <button class="btn ancho" id="b-tuyo">Abrir mi Portal</button>
+  <p class="nota"><button class="enlace-suave" id="b-tuyo-no">Ahora no</button></p>
 </dialog>
 
 <dialog id="m-ver" class="ventana">
