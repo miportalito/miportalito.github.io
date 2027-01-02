@@ -57,6 +57,7 @@ export function altura(x, z) {
   return 0.2 + E * h;
 }
 const ALTO_PORTAL = 0.2 + 5 * E;
+const K_PORTAL = 1.1;   // el Portal, un poco más grande que la lámina, para que mande en la escena
 function normal() { return V3(0, 1, 0); }
 /** textura de papel: fibras finas y un moteado muy suave (se multiplica por el color) */
 function texFibra(rep = 0.32) {
@@ -255,43 +256,37 @@ export function crearEscena(canvas) {
 
   const mundo = new THREE.Group(); scene.add(mundo);
   mundo.add(isla());
-  const port = portal(); port.position.set(PORTAL.x, ALTO_PORTAL - 0.02, PORTAL.z); mundo.add(port);
-  const ALTO_ESTRELLA = ALTO_PORTAL + 4.68;
+  const port = portal(); port.position.set(PORTAL.x, ALTO_PORTAL - 0.02, PORTAL.z); port.scale.setScalar(K_PORTAL); mundo.add(port);
+  const ALTO_ESTRELLA = ALTO_PORTAL + 4.68 * K_PORTAL;
   // la cola pesa a la derecha: la estrella se corre un poco a la izquierda para que el conjunto quede centrado sobre el tejado
-  const est = estrella(); est.position.set(PORTAL.x - 0.42, ALTO_ESTRELLA, PORTAL.z + 0.35); mundo.add(est);
+  const est = estrella(); est.position.set(PORTAL.x - 0.42 * K_PORTAL, ALTO_ESTRELLA, PORTAL.z + 0.35 * K_PORTAL); est.scale.setScalar(K_PORTAL); mundo.add(est);
 
   // ovejas que pasean (y una tumbada que no se mueve)
   const ZONAS_OVEJA = [[-4.7, 2.7, 0.85, 0.13, 0, 'oveja', -1], [4.5, 3.3, 0.7, -0.1, 2, 'oveja', -1], [-2.4, 5.2, 0.45, 0.07, 4, 'oveja', -1], [4.7, 0.9, 0, 0, 0, 'oveja-tumbada', -1],
     [-4.6, 4.5, 0.4, -0.08, 1, 'oveja', -1], [4.2, 5.0, 0.35, 0.09, 3, 'oveja', -1]];
   const ovejas = ZONAS_OVEJA.map(([cx, cz, r, v, f, n, mira]) => {
-    const o = recortable(n, n === 'oveja-tumbada' ? 0.6 : 0.82, { mira });
+    const o = recortable(n, n === 'oveja-tumbada' ? 0.7 : 0.95, { mira });
     o.userData.paseo = { c: [cx, cz], r, v, f }; o.position.set(cx, altura(cx, cz), cz); mundo.add(o); return o;
   });
-  // el pastorcillo, cuidando de la oveja de delante
-  const PASTOR = [-1.55, 4.55];
-  const pastor = recortable('pastorcillo', 1.3, { mira: -1 });
-  pastor.position.set(PASTOR[0], altura(...PASTOR), PASTOR[1]); mundo.add(pastor);
-  // y la pastorcilla, que lleva pan y huevos al portal
-  const PASTORA = [3.15, 4.25];
-  const pastora = recortable('pastorcilla', 1.22, { mira: -1 });
-  pastora.position.set(PASTORA[0], altura(...PASTORA), PASTORA[1]); mundo.add(pastora);
-  // otro pastorcillo, que alumbra el camino con su farolillo, y su perro, que no se separa de él
-  const PASTOR2 = [-3.55, 3.75], PERRO = [-2.9, 4.15];
-  const pastor2 = recortable('pastorcillo-farol', 1.3, { mira: -1 });
-  pastor2.position.set(PASTOR2[0], altura(...PASTOR2), PASTOR2[1]); mundo.add(pastor2);
-  const farol = piezaSuelta(pastor2, 'farolillo', 0.035);
-  {   // la luz del farolillo, que se mueve con él
-    const [fx, fy, lx, ly] = PUNTOS.farolillo, u = pastor2.userData;
-    const luz = bomb(); luz.scale.setScalar(0.42); luz.material.opacity = 0.75;
-    luz.position.set((lx - fx) * u.ancho, (fy - ly) * u.alto, 0.03); farol.add(luz); farol.userData.luz = luz;
-  }
-  const perro = recortable('perro', 0.64, { mira: -1 });
-  perro.position.set(PERRO[0], altura(...PERRO), PERRO[1]); mundo.add(perro);
+  // los pastores: el del corderito en brazos con su perro pastor, la de la pandereta con su perrete, y la que lleva
+  // pan y huevos al portal. Se colocan más abajo («pastores que pasean»)
+  const pastor = recortable('pastorcillo', 1.62, { mira: -1 });
+  const pastora = recortable('pastorcilla', 1.52, { mira: -1 });
+  const pastora2 = recortable('pastorcilla-pandereta', 1.55, { mira: -1 });
+  const pandereta = piezaSuelta(pastora2, 'pandereta', 0.03);
+  const perro = recortable('perro', 0.8, { mira: -1 });
   const cola = piezaSuelta(perro, 'perro-cola', -0.045);
-  // dos gallinas picoteando junto a la pastorcilla, que lleva sus huevos al portal
+  const perro2 = recortable('perro-pastor', 0.62, { mira: -1 });
+  const cola2 = piezaSuelta(perro2, 'perro-pastor-cola', -0.045);
+  for (const o of [pastor, pastora, pastora2, perro, perro2]) mundo.add(o);
+  // el sitio de siempre de cada uno, a izquierda y a derecha: ahí nunca se ponen cofres, para que siempre tengan
+  // dónde estar. La pareja 0 son los dos que llevan perro (uno a cada lado); la 1, la pastorcilla de la cesta
+  const RESERVA = [[[-3.55, 3.75], [3.9, 2.1]], [[-1.55, 4.55], [3.15, 4.25]]];
+  const PERRO_RESERVA = [[0.75, 0.45], [-0.75, 0.45]];
+  // dos gallinas picoteando delante, a la derecha
   const GALLINAS = [[2.2, 5.15, 'gallina', 0], [1.5, 4.65, 'gallina-blanca', 2.3]];
   const gallinas = GALLINAS.map(([x, z, n, f]) => {
-    const g = recortable(n, 0.58, { mira: -1 }); g.userData.corral = { c: [x, z], f };
+    const g = recortable(n, 0.68, { mira: -1 }); g.userData.corral = { c: [x, z], f };
     g.position.set(x, altura(x, z), z); mundo.add(g); return g;
   });
 
@@ -367,13 +362,12 @@ export function crearEscena(canvas) {
     const l = [], N = 900, oro = Math.PI * (3 - Math.sqrt(5));
     for (let i = 0; i < N; i++) {
       const r = 6.3 * Math.sqrt((i + 0.5) / N), a = i * oro, x = Math.cos(a) * r, z = Math.sin(a) * r;
-      if (Math.abs(x) < 3.0 && z < 0.15 && z > -4.6) continue;   // el portal
+      if (Math.abs(x) < 3.3 && z < 0.25 && z > -4.8) continue;   // el portal
       if (x < -3.4 && z < 0.9 && z > -5.8) continue;               // los camellos
       if (x > 2.6 && z < 0.9 && z > -1.0) continue;                // Baltasar
       if (Math.hypot(x - BUZON[0], z - BUZON[1]) < 1.1) continue;  // el buzón
-      if (Math.hypot(x - PASTOR[0], z - PASTOR[1]) < 0.9) continue; // el pastorcillo
-      if (Math.hypot(x - PASTORA[0], z - PASTORA[1]) < 0.9) continue; // la pastorcilla
-      if (Math.hypot(x - PASTOR2[0], z - PASTOR2[1]) < 0.9 || Math.hypot(x - PERRO[0], z - PERRO[1]) < 0.75) continue; // el del farol y su perro
+      if (RESERVA.some((par, g) => par.some(([px, pz], l) => Math.hypot(x - px, z - pz) < 0.9 ||
+        (g === 0 && Math.hypot(x - px - PERRO_RESERVA[l][0], z - pz - PERRO_RESERVA[l][1]) < 0.75)))) continue;   // los pastores y sus perros
       if (GALLINAS.some(([gx, gz]) => Math.hypot(x - gx, z - gz) < 0.85)) continue;    // las gallinas
       if (PIE_REYES.some(([rx, rz]) => Math.hypot(x - rx, z - rz) < 0.9)) continue;     // los Reyes, el día 6
       if (enZonaOveja(x, z)) continue;
@@ -394,6 +388,181 @@ export function crearEscena(canvas) {
     o.rotation.y = (hash(id + 3) - 0.5) * 0.5;
     o.userData.base = o.position.y;
   }
+  // ---------- pastores que pasean ----------
+  // de vez en cuando uno se va andando a otro sitio libre de su lado, y a veces los dos que llevan perro se cambian de
+  // lado a la vez (así siempre hay un perro a cada lado); la de la cesta, a ratos, cruza sola. Nunca pisan un cofre
+  // ni se meten delante del portal
+  const VEL = 0.45, PERRO_OFF = [[0.75, 0.42], [-0.75, 0.42], [0.6, 0.72], [-0.6, 0.72], [0.86, -0.1], [-0.86, -0.1]];
+  const paseantes = [{ o: pastor, g: 0, perro: perro2 }, { o: pastora2, g: 0, perro }, { o: pastora, g: 1 }];
+  const cofres = () => grupoRegalos.children.map(o => [o.position.x, o.position.z]);
+  const lejos = (x, z, l, r) => l.every(([a, b]) => (a - x) ** 2 + (b - z) ** 2 >= r * r);
+  const sinTapar = (x, z, l, r) => l.every(([a, b]) => (a - x) ** 2 + ((b - z) * 0.5) ** 2 >= r * r);
+  const enOvejas = (x, z, m) => ZONAS_OVEJA.some(([cx, cz, r]) => Math.hypot(x - cx, (z - cz) / 0.7) < r + m);
+  function sueloBueno(x, z, r = 0.3) {
+    if (z < 1.2 || z > 4.9 || Math.abs(x) < 1.2 || Math.abs(x) > 5.2 || (z < 3.6 && Math.abs(x) < 2.6)) return false;   // delante del portal, no
+    if (Math.abs(x) > 3.2 && z < 2.0) return false;      // ni pegados a la caravana de los Reyes
+    if (Math.hypot(x, z) > radioBorde(Math.atan2(z, x)) - 1.1) return false;
+    const h0 = altura(x, z);
+    if ([[r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => Math.abs(altura(x + a, z + b) - h0) > 0.01)) return false;
+    if (Math.hypot(x - BUZON[0], z - BUZON[1]) < 1.1 || enOvejas(x, z, 0.45)) return false;
+    return !PIE_REYES.some(([a, b]) => Math.hypot(x - a, z - b) < 1.0) && !GALLINAS.some(([a, b]) => Math.hypot(x - a, z - b) < 0.8);
+  }
+  const puestos = [];
+  for (let x = -6; x <= 6; x += 0.3) for (let z = 1.2; z <= 5; z += 0.3) if (sueloBueno(x, z)) puestos.push([x, z]);
+  for (const par of RESERVA) puestos.push(...par);
+  /** dónde están, o adónde van, los demás y sus perros */
+  function ocupados(yo, tambien = []) {
+    const l = [...tambien];
+    for (const w of paseantes) if (w !== yo && w.p) { l.push(w.mov ? w.mov.a : w.p); if (w.perro) l.push(w.pm ? w.pm.a : w.pp); }
+    return l;
+  }
+  function caminoLibre(pts, quietos) {
+    const c = cofres();
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, z0] = pts[i - 1], [x1, z1] = pts[i], n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.25);
+      for (let k = 1; k <= n; k++) {
+        const x = x0 + (x1 - x0) * k / n, z = z0 + (z1 - z0) * k / n;
+        if (!lejos(x, z, c, 0.55) || !lejos(x, z, quietos, 0.55)) return false;
+        if (Math.hypot(x - BUZON[0], z - BUZON[1]) < 0.9 || !lejos(x, z, GALLINAS, 0.5)) return false;
+        if ((z < 3.2 && Math.abs(x) < 2.2) || (z < 0.9 && Math.abs(x) < 3.3)) return false;
+        if (Math.hypot(x, z) > radioBorde(Math.atan2(z, x)) - 0.6) return false;
+      }
+    }
+    return true;
+  }
+  const baraja = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  /** un hueco para el perro junto a su amo, en q */
+  function sitioPerro(q, otros) {
+    const c = cofres();
+    for (const off of baraja(PERRO_OFF)) {
+      const x = q[0] + off[0], z = q[1] + off[1];
+      if (Math.hypot(x, z) > radioBorde(Math.atan2(z, x)) - 0.7 || (z < 3.4 && Math.abs(x) < 2.4)) continue;
+      if (Math.abs(altura(x, z) - altura(x + 0.2, z)) > 0.01 || Math.abs(altura(x, z) - altura(x - 0.2, z)) > 0.01) continue;
+      if (!lejos(x, z, c, 0.65) || !lejos(x, z, otros, 0.9) || enOvejas(x, z, 0.3) || !lejos(x, z, GALLINAS, 0.65)) continue;
+      if (Math.hypot(x - BUZON[0], z - BUZON[1]) < 0.9) continue;
+      return off;
+    }
+    return null;
+  }
+  /** por dónde ir: recto si es de su mismo lado; si cambia de lado, dando la vuelta por delante */
+  function ruta(de, a, via) { return Math.sign(de[0]) === Math.sign(a[0]) ? [de, a] : [de, via, a]; }
+  /** un sitio libre al azar en ese lado, al que se pueda llegar andando (o, sin andar, para colocarlo de golpe) */
+  function elige(w, lado = w.lado, { otros = ocupados(w), quietos = otros, cerca = true, andando = true } = {}) {
+    const c = cofres(), via = [(Math.random() - 0.5) * 1.2, 4.6 + Math.random() * 0.7];
+    const opciones = baraja(puestos.filter(([x]) => Math.sign(x) === lado)).slice(0, 40);
+    opciones.push(RESERVA[w.g][lado > 0 ? 1 : 0]);        // y si no, a su sitio de siempre
+    for (const q of opciones) {
+      const d = Math.hypot(q[0] - w.p[0], q[1] - w.p[1]);
+      if (cerca && (d < 0.9 || d > 3.4)) continue;
+      if (!lejos(q[0], q[1], c, 0.8) || !sinTapar(q[0], q[1], otros, 1.15)) continue;
+      const off = w.perro ? sitioPerro(q, otros) : null;
+      if (w.perro && !off) continue;
+      if (andando && !caminoLibre(ruta(w.p, q, via), quietos)) continue;
+      if (andando && w.perro && !caminoLibre(ruta(w.pp, [q[0] + off[0], q[1] + off[1]], [via[0] + off[0] * 0.6, via[1] + off[1] * 0.6]), quietos)) continue;
+      return { q, off, via };
+    }
+    return null;
+  }
+  const mira = (w, x) => { w.o.userData.tan = V3(-Math.sign(x), 0, 0); };     // quietos, miran hacia el portal
+  function ponYa(w, { q, off }) {
+    w.p = [...q]; w.mov = null; w.lado = Math.sign(q[0]);
+    w.o.position.set(q[0], altura(...q), q[1]); mira(w, q[0]);
+    if (w.perro) {
+      w.off = off; w.pp = [q[0] + off[0], q[1] + off[1]]; w.pm = null;
+      w.perro.position.set(w.pp[0], altura(...w.pp), w.pp[1]); w.perro.userData.tan = V3(-off[0], 0, 0);
+    }
+  }
+  /** una ruta de varios tramos, recorrida en dur segundos desde t0 */
+  function tramo(pts, t0, vel, min = 1) {
+    const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    return { pts, L, t0, dur: Math.max(min, L[L.length - 1] / vel), a: pts[pts.length - 1] };
+  }
+  function enTramo(m, t) {
+    const k = Math.min(1, Math.max(0, (t - m.t0) / m.dur)), s = k * k * (3 - 2 * k) * m.L[m.L.length - 1];
+    let i = 1; while (i < m.L.length - 1 && m.L[i] < s) i++;
+    const f = (s - m.L[i - 1]) / Math.max(1e-6, m.L[i] - m.L[i - 1]), [x0, z0] = m.pts[i - 1], [x1, z1] = m.pts[i];
+    return { x: x0 + (x1 - x0) * f, z: z0 + (z1 - z0) * f, dx: x1 - x0, dz: z1 - z0, k };
+  }
+  function echaAAndar(w, { q, off, via }, t) {
+    w.mov = tramo(ruta(w.p, q, via), t, VEL, 1.2); w.lado = Math.sign(q[0]);
+    if (w.perro) {
+      w.off = off;
+      const a = [q[0] + off[0], q[1] + off[1]], v = [via[0] + off[0] * 0.6, via[1] + off[1] * 0.6];
+      w.pm = tramo(ruta(w.pp, a, v), t + 0.35, 0.9, w.mov.dur * 0.92);
+    }
+    w.prox = t + w.mov.dur + 10 + Math.random() * 14;
+  }
+  // al empezar, cada uno en un sitio al azar de su lado (cada pareja, uno a cada lado)
+  paseantes.forEach(w => { w.p = RESERVA[w.g][0]; w.pp = w.p; });
+  {
+    const izq = Math.random() < 0.5 ? 0 : 1;
+    paseantes.forEach((w, i) => {
+      w.lado = w.g === 1 ? (Math.random() < 0.5 ? -1 : 1) : i === izq ? -1 : 1;
+      w.p = RESERVA[w.g][w.lado > 0 ? 1 : 0]; w.pp = w.p;
+    });
+  }
+  for (const w of baraja(paseantes)) {
+    const r = elige(w, w.lado, { cerca: false, andando: false });
+    ponYa(w, r || { q: RESERVA[w.g][w.lado > 0 ? 1 : 0], off: PERRO_RESERVA[w.lado > 0 ? 1 : 0] });
+    w.prox = 2 + Math.random() * 9; w.proxPerro = 4 + Math.random() * 8;
+  }
+  /** cada fotograma: quién se pone a andar, y los que andan, un pasito más */
+  function pasea(t, dt) {
+    const andan = paseantes.filter(w => w.mov).length;
+    for (const w of paseantes) {
+      if (!w.mov && t > w.prox) {
+        if (andan >= 2) { w.prox = t + 2 + Math.random() * 3; continue; }
+        const otro = paseantes.find(v => v !== w && v.g === w.g);
+        let hecho = false;
+        if (!otro && Math.random() < 0.2) {   // la de la cesta cruza al otro lado, dando la vuelta por delante
+          const r = elige(w, -w.lado, { cerca: false }); if (r) { echaAAndar(w, r, t); hecho = true; }
+        }
+        else if (otro && !otro.mov && Math.random() < 0.25) {   // se cambian de lado los dos a la vez, cruzándose por delante
+          const fuera = [w, otro];
+          const otros = []; for (const v of paseantes) if (!fuera.includes(v)) { otros.push(v.p); if (v.perro) otros.push(v.pp); }
+          const a = elige(w, -w.lado, { otros, quietos: otros, cerca: false });
+          const b = a && elige(otro, w.lado, { otros: [...otros, a.q, ...(a.off ? [[a.q[0] + a.off[0], a.q[1] + a.off[1]]] : [])], quietos: otros, cerca: false });
+          if (a && b) { echaAAndar(w, a, t); echaAAndar(otro, b, t + 0.8); hecho = true; }
+        }
+        if (!hecho) { const r = elige(w); if (r) echaAAndar(w, r, t); else w.prox = t + 3 + Math.random() * 4; }
+      }
+      const u = w.o.userData;
+      if (w.mov) {
+        const e = enTramo(w.mov, t), amp = Math.min(1, e.k * 6, (1 - e.k) * 6), fase = (t - w.mov.t0) * 7.5;
+        w.p = [e.x, e.z]; u.tan = V3(e.dx, 0, e.dz).normalize();
+        u.carta.position.y = Math.abs(Math.sin(fase)) * 0.05 * amp; u.carta.rotation.z = Math.sin(fase) * 0.035 * amp;
+        if (e.k >= 1) { w.mov = null; mira(w, e.x); u.carta.position.y = 0; u.carta.rotation.z = 0; }
+      }
+      w.o.position.x = w.p[0]; w.o.position.z = w.p[1];
+      w.o.position.y += (altura(...w.p) - w.o.position.y) * Math.min(1, dt * 14);
+      if (!w.perro) continue;
+      const pu = w.perro.userData;
+      if (!w.mov && !w.pm && t > w.proxPerro) {   // el perro, mientras su amo está quieto, a ratos se cambia de lado
+        const off = sitioPerro(w.p, ocupados(w));
+        const a = off && [w.p[0] + off[0], w.p[1] + off[1]];
+        if (a && Math.hypot(a[0] - w.pp[0], a[1] - w.pp[1]) > 0.3 && caminoLibre([w.pp, a], ocupados(w))) { w.off = off; w.pm = tramo([w.pp, a], t, 0.8, 0.7); }
+        w.proxPerro = t + 6 + Math.random() * 10;
+      }
+      pu.bote = 0;
+      if (w.pm && t >= w.pm.t0) {
+        const e = enTramo(w.pm, t), amp = Math.min(1, e.k * 8, (1 - e.k) * 8);
+        w.pp = [e.x, e.z]; pu.tan = V3(e.dx, 0, e.dz).normalize(); pu.bote = Math.abs(Math.sin((t - w.pm.t0) * 11)) * 0.07 * amp;
+        if (e.k >= 1) { w.pm = null; pu.tan = V3(w.p[0] - w.pp[0], 0, 0); }
+      }
+      w.perro.position.x = w.pp[0]; w.perro.position.z = w.pp[1];
+      w.perro.position.y += (altura(...w.pp) - w.perro.position.y) * Math.min(1, dt * 14);
+    }
+  }
+  /** si cae un cofre donde está alguien, se aparta (de golpe, si es al cargar el Portal) */
+  function apartar(deGolpe) {
+    const c = cofres();
+    for (const w of paseantes) {
+      const q = w.mov ? w.mov.a : w.p, pq = w.perro && (w.pm ? w.pm.a : w.pp);
+      if (lejos(q[0], q[1], c, 0.75) && (!pq || lejos(pq[0], pq[1], c, 0.6))) continue;
+      if (deGolpe || reduceMov) { const r = elige(w, w.lado, { cerca: false, andando: false }); if (r) ponYa(w, r); }
+      else { w.mov = null; w.pm = null; const r = elige(w, w.lado, { cerca: false }); if (r) echaAAndar(w, r, tAhora); }
+    }
+  }
   function marcaAbierto(o, abierto) {
     o.userData.abierto = abierto;
     o.userData.abrir?.(abierto);
@@ -408,6 +577,7 @@ export function crearEscena(canvas) {
       grupoRegalos.add(o); porId.set(g.id, o);
     });
     ponCartas(lista.filter(esCarta).length);
+    apartar(true);
   }
   function soltarRegalo(g) {
     if (esCarta(g)) {   // el sobre vuela hasta la ranura del buzón
@@ -419,6 +589,7 @@ export function crearEscena(canvas) {
     const o = nuevoRegalo(g); o.userData.regalo = g; coloca(o, grupoRegalos.children.length, g.id);
     grupoRegalos.add(o); porId.set(g.id, o);
     animando.push({ o, t0: tAhora, y: o.position.y, tipo: 'cae' });
+    apartar(false);
     return o;
   }
   // los regalos de los Reyes, junto al pesebre
@@ -508,7 +679,7 @@ export function crearEscena(canvas) {
   /** un empujoncito: la cartulina se va hacia atrás y vuelve, bamboleándose */
   function empuja(o, fuerza = 1) {
     const u = o.userData; u.empuje = { t0: tAhora, f: fuerza * (0.9 + Math.random() * 0.2), lado: Math.random() < 0.5 ? -1 : 1 };
-    if ((/^oveja/.test(u.n) && u.paseo) || u.n === 'perro' || /^gallina/.test(u.n)) u.brinco = tAhora;
+    if ((/^oveja/.test(u.n) && u.paseo) || /^perro/.test(u.n) || /^gallina/.test(u.n)) u.brinco = tAhora;
     const en = f => haciaCamara(mundoPos(o).add(V3(0, (u.alto || 1) * f, 0)), 0.35);      // delante de la cartulina
     if (u.n === 'estrella') destellos(mundoPos(o).add(V3(0, 0.6, 0)), 30);
     else if (u.n === 'maria' || u.n === 'jose' || u.n === 'nino') {
@@ -517,11 +688,11 @@ export function crearEscena(canvas) {
     }
     else if (u.n === 'melchor' || u.n === 'gaspar' || u.n === 'baltasar') destellos(en(0.6), 22, { colores: ['#ffffff', '#fffaf0', '#fff3dc'] });
     else if (u.n === 'pastorcilla') destellos(en(0.5), 12, { colores: ['#f4d08a', '#ffffff'], suave: true });
-    else if (u.n === 'pastorcillo-farol') {   // el farolillo se aviva
-      const l = haciaCamara(farol.userData.luz.getWorldPosition(V3(0, 0, 0)), 0.2);
-      resplandor(l, 1.3); destellos(l, 10, { colores: ['#ffe08a', '#fff3c4', '#f2a33a'], suave: true });
+    else if (u.n === 'pastorcilla-pandereta') {   // sacude la pandereta: chispitas doradas de las sonajas
+      const l = haciaCamara(pandereta.getWorldPosition(V3(0, 0, 0)).add(V3(0, -0.12, 0)), 0.2);
+      destellos(l, 12, { colores: ['#e8c15a', '#fff3c4', '#ffffff'], suave: true });
     }
-    else if (u.n === 'perro') destellos(en(0.7), 5, { colores: ['#ffffff', '#f4d08a'] });
+    else if (/^perro/.test(u.n)) destellos(en(0.7), 5, { colores: ['#ffffff', '#f4d08a'] });
     else if (/^gallina/.test(u.n)) destellos(en(0.6), 6, { colores: u.n === 'gallina' ? ['#d8955a', '#ffffff'] : ['#ffffff', '#f7f1e6'] });   // plumillas
     else destellos(en(0.9), 6);
   }
@@ -679,11 +850,6 @@ export function crearEscena(canvas) {
         o.userData.tan = V3(-Math.sin(a) * Math.sign(p.v), 0, Math.cos(a) * 0.7 * Math.sign(p.v));
         o.userData.carta.rotation.z = Math.sin(paso) * 0.035;
       });
-      {   // el farolillo se mece, y más si empujas al pastorcillo; su luz titila
-        const e = pastor2.userData.empuje, k = e ? t - e.t0 : 9;
-        farol.rotation.z = Math.sin(t * 1.5) * 0.08 + (k < 3 ? 0.45 * Math.exp(-1.6 * k) * Math.sin(k * 6.5) : 0);
-        const l = farol.userData.luz; l.material.opacity = 0.62 + Math.sin(t * 7.3) * 0.06 + Math.sin(t * 12.1) * 0.05;
-      }
       gallinas.forEach(g => {   // van y vienen a saltitos, picotean el suelo; si las tocas, aletean y dan un brinco
         const { c, f } = g.userData.corral, a = t * 0.32 + f, x = c[0] + Math.sin(a) * 0.24, z = c[1] + Math.sin(a * 0.7) * 0.08;
         g.position.set(x, altura(x, z), z); g.userData.tan = V3(Math.cos(a), 0, 0);
@@ -693,11 +859,16 @@ export function crearEscena(canvas) {
         g.userData.carta.position.y = (pica ? 0 : Math.abs(Math.sin(t * 7 + f)) * 0.025) + salto;
         g.userData.carta.rotation.z = (pica * (br < 0.9 ? 0 : 1) + aleteo) * Math.sign(g.userData.carta.scale.x || 1);
       });
-      {   // el perro menea la cola; si lo tocas, da un saltito y la menea como loco
-        const br = perro.userData.brinco != null ? t - perro.userData.brinco : 9;
-        cola.rotation.z = br < 2.2 ? Math.sin(t * 22) * 0.5 : Math.sin(t * 4) * 0.2;
+      pasea(t, dt);
+      for (const [p, c, v] of [[perro, cola, 4], [perro2, cola2, 5.2]]) {   // los perros menean la cola; si los tocas, dan un saltito y la menean como locos
+        const br = p.userData.brinco != null ? t - p.userData.brinco : 9;
+        c.rotation.z = br < 2.2 || p.userData.bote > 0 ? Math.sin(t * 22) * 0.5 : Math.sin(t * v) * 0.2;
         const salto = br < 0.5 ? Math.sin(br / 0.5 * Math.PI) * 0.32 : br < 0.85 ? Math.sin((br - 0.5) / 0.35 * Math.PI) * 0.1 : 0;
-        perro.userData.carta.position.y = salto;
+        p.userData.carta.position.y = salto + (p.userData.bote || 0);
+      }
+      {   // la pandereta se mece un poco en su mano; al tocar a la pastorcilla, la sacude
+        const e = pastora2.userData.empuje, k = e ? t - e.t0 : 9;
+        pandereta.rotation.z = Math.sin(t * 1.3) * 0.05 + (k < 1.6 ? 0.32 * Math.exp(-2.2 * k) * Math.sin(k * 26) : 0);
       }
       const andando = sCaravana < 1;
       caravana.forEach((c, i) => {

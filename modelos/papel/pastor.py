@@ -330,6 +330,144 @@ def gallina(alto=240, blanca=False):
     D.pieza(D.elip(86, 90, 7, 4.5), '#f1a493', alto=0.05, volumen=0, grad=0, sil=False)
     return D
 
+CAJA_PANDERETA = (140, 70, 372, 476)
+MANO_PANDERETA = (204, 300)         # donde la mano agarra la pandereta (de ahí se mece)
+
+def pandereta(alto=500):
+    """la pandereta sola, con la mano que la agarra por el aro, en el mismo lienzo que la pastorcilla (para que se meza)"""
+    D = Dib(*CAJA_PANDERETA, alto, semilla=122)
+    MAD, MAD_O = '#cf9a55', '#a9773a'
+    import math
+    cx, cy, r = 186, 336, 34
+    for pts, c in (([(cx - 6, cy + r - 2), (cx - 12, cy + r + 18), (cx - 6, cy + r + 36)], '#b4463d'),   # cintas, colgando
+                   ([(cx + 6, cy + r - 2), (cx + 10, cy + r + 16), (cx + 6, cy + r + 30)], '#e0b352')):
+        D.pieza(D.linea_var(pts, 6, 3.5), c, alto=0.3)
+    D.pieza(D.elip(cx, cy, r, r), MAD, alto=0.6)
+    D.pieza(D.elip(cx, cy, r - 7, r - 7), '#f6ecd6', alto=0.4)
+    D.pieza(D.arco(cx, cy, r - 14, 200, 300, 2.4), '#e6d6b6', alto=0.03, volumen=0, grad=0, sil=False)
+    D.pieza(D.arco(cx, cy, r - 3.5, 0, 360, 1.6), MAD_O, alto=0.03, volumen=0, grad=0, sil=False)
+    for k in range(6):                                  # las sonajas de latón
+        a = math.radians(-90 + 30 + k * 60)
+        x, y = cx + math.cos(a) * (r - 0.5), cy + math.sin(a) * (r - 0.5)
+        D.pieza(D.elip(x, y, 7.5, 7.5), MAD_O, alto=0.3)
+        D.pieza(D.elip(x, y, 5, 5), '#e8c15a', alto=0.5)
+        D.pieza(D.elip(x - 1.4, y - 1.4, 1.7, 1.7), '#fff3c4', alto=0.05, volumen=0, grad=0, sil=False)
+    D.pieza(D.elip(cx - 6, cy - 2, 6.5, 4.6), '#c2544a', alto=0.05, volumen=0, grad=0, sil=False)                # una flor pintada
+    for dx, dy in ((-16, 4), (-4, 8), (-10, -12)):
+        D.pieza(D.elip(cx + dx, cy + dy, 3.8, 2.8), '#6f8a6a', alto=0.05, volumen=0, grad=0, sil=False)
+    D.pieza(D.elip(*MANO_PANDERETA, 11, 10), PIEL, alto=0.95)                                                    # la mano, por el aro
+    return D
+
+def pastorcilla_pandereta(alto=500, con_pandereta=True):
+    """otra pastorcilla, tranquila, con su pandereta en la mano junto a la falda: melena morena con diadema roja,
+    toquilla cruzada y falda verde con cintas"""
+    D = Dib(*CAJA_PANDERETA, alto, semilla=121)
+    FAL, FAL_O, FAL_C = '#4f7f7b', '#3f6a66', '#6a9a94'
+    TOQ, TOQ_O = '#b9555f', '#9c424c'
+    CAM, CAM_O = '#f5ede0', '#e4d8c4'
+    PELO, PELO_O = '#3d2618', '#2c1a10'
+    # zapatitos
+    for x in (242, 280):
+        D.pieza(D.elip(x, 458, 16, 8), '#4a3a44', alto=0.5)
+    # la melena por detrás, hasta los hombros
+    D.pieza(D.blob([(214, 118), (236, 92), (262, 86), (288, 92), (308, 118), (314, 170), (312, 214), (294, 222), (262, 214), (228, 222), (210, 214), (208, 170)]), PELO_O, alto=0.5)
+    # falda de vuelo, con dos cintas cerca del bajo
+    fal = D.pieza(D.blob([(232, 292), (288, 292), (306, 330), (322, 390), (336, 448), (290, 456), (230, 456), (184, 448),
+                          (198, 390), (214, 330)]), FAL, alto=0.9)
+    for pts in ([(226, 340), (212, 448)], [(260, 336), (260, 452)], [(294, 340), (308, 448)]):
+        D.pieza(clip(D.linea(pts, 4.5), fal), FAL_O, alto=0.2, volumen=0)
+    for y, c in ((414, '#e0b352'), (428, '#b4463d')):
+        D.pieza(clip(D.poli([(170, y), (350, y), (350, y + 6), (170, y + 6)]), fal), c, alto=0.15, volumen=0)
+    D.pieza(clip(D.poli([(170, 440), (350, 440), (350, 462), (170, 462)]), fal), FAL_C, alto=0.3)
+    # blusa y fajín
+    D.pieza(D.blob([(228, 206), (292, 206), (300, 240), (294, 298), (226, 298), (220, 240)]), CAM, alto=0.5)
+    D.pieza(D.linea([(224, 296), (296, 296)], 8, curva=False), FAL_O, alto=0.35, volumen=0)
+    # los dos brazos caídos junto al cuerpo: la mano derecha (a la izquierda) lleva la pandereta
+    for s_ in (-1, 1):
+        D.pieza(D.elip(260 + s_ * 40, 222, 19, 17), CAM, alto=0.85)
+        D.pieza(D.linea([(260 + s_ * 46, 228), (260 + s_ * 52, 266), (260 + s_ * 56, 292)], 16), CAM, alto=0.8)
+        D.pieza(D.arco(260 + s_ * 50, 262, 9, 200, 340, 2), CAM_O, alto=0.05, volumen=0, grad=0, sil=False)
+    D.pieza(D.elip(316, 302, 10, 10), PIEL, alto=0.95)
+    if con_pandereta:
+        P = pandereta(alto)
+        D.L.rgb = D.L.rgb * (1 - P.L.a[..., None]) + P.L.rgb * P.L.a[..., None]; D.L.a = np.maximum(D.L.a, P.L.a)
+    # la toquilla de lana cruzada sobre el pecho
+    for s_ in (-1, 1):
+        D.pieza(D.blob([(260 + s_ * 34, 202), (260 + s_ * 44, 218), (260 - s_ * 8, 282), (260 - s_ * 16, 270)]), TOQ if s_ < 0 else TOQ_O, alto=0.7)
+    D.pieza(D.blob([(242, 200), (278, 200), (284, 214), (260, 246), (236, 214)]), TOQ, alto=0.75)
+    # cuello y cara
+    D.pieza(D.poli([(246, 188), (274, 188), (274, 206), (246, 206)]), PIEL_S, alto=0.3)
+    D.pieza(D.blob([(220, 150), (224, 122), (246, 108), (274, 108), (296, 122), (300, 150), (296, 178), (282, 196), (260, 202), (238, 196), (224, 178)]), PIEL, alto=0.9)
+    # pelo: raya al medio, mechones cayendo por los lados, y la diadema roja con una florecita
+    D.pieza(D.blob([(218, 150), (220, 116), (240, 96), (262, 92), (260, 110), (236, 122), (226, 150), (230, 196), (218, 206), (212, 180)]), PELO, alto=0.55)
+    D.pieza(D.blob([(302, 150), (300, 116), (280, 96), (262, 92), (264, 110), (288, 122), (296, 150), (292, 196), (304, 206), (310, 180)]), PELO, alto=0.55)
+    D.pieza(D.arco(261, 124, 41, 196, 344, 7, ry=34), '#b4463d', alto=0.35, volumen=0)
+    import math
+    for k in range(5):
+        a = math.radians(k * 72 - 90)
+        D.pieza(D.elip(296 + math.cos(a) * 6, 100 + math.sin(a) * 6, 5, 5), '#fbf3e3', alto=0.45)
+    D.pieza(D.elip(296, 100, 3.6, 3.6), '#e0b352', alto=0.5)
+    # cara serena, con una sonrisa cerrada
+    ojos_abiertos(D, 260, 156, 19, 5.2)
+    nariz(D, 260, 170, 4.2)
+    sonrisa(D, 260, 178, 8, 2.4)
+    mejillas(D, [(235, 174), (285, 174)], 8, 5)
+    return D
+
+CAJA_PERRO2 = (20, 20, 330, 250)
+BASE_COLA2 = (272, 118)           # por donde la cola sale del cuerpo
+
+def perro_pastor_cola(alto=300):
+    """la cola del perro pastor sola, en el mismo lienzo, para que la menee"""
+    D = Dib(*CAJA_PERRO2, alto, semilla=132)
+    D.pieza(D.linea_var([(270, 120), (296, 100), (312, 72), (306, 48)], 20, 12), '#38323a', alto=0.5)
+    D.pieza(D.linea_var([(310, 64), (306, 46)], 13, 8), '#f7f0e4', alto=0.4)
+    return D
+
+def perro_pastor(alto=300):
+    """un perro pastor blanco y negro, de pie y de perfil, mirando a la izquierda, con collar azul (la cola va aparte)"""
+    D = Dib(*CAJA_PERRO2, alto, semilla=131)
+    NEG, NEG_O, NEG_C = '#38323a', '#29242b', '#4a434c'
+    BL, BL_O = '#f7f0e4', '#e6dccb'
+    # patas de atrás (la del otro lado, más oscura)
+    D.pieza(D.linea([(246, 160), (252, 226)], 17), NEG_O, alto=0.5)
+    D.pieza(D.elip(254, 230, 13, 7), BL_O, alto=0.5)
+    D.pieza(D.linea([(258, 150), (270, 190), (262, 228)], 19), NEG, alto=0.7)
+    D.pieza(D.linea([(265, 204), (262, 228)], 15), BL, alto=0.6)
+    D.pieza(D.elip(266, 232, 14, 7), BL, alto=0.7)
+    # patas de delante
+    D.pieza(D.linea([(140, 160), (136, 226)], 16), BL_O, alto=0.5)
+    D.pieza(D.elip(132, 230, 13, 7), BL_O, alto=0.5)
+    D.pieza(D.linea([(118, 158), (112, 228)], 17), BL, alto=0.7)
+    D.pieza(D.elip(108, 232, 14, 7), BL, alto=0.75)
+    # cuerpo
+    cue = D.pieza(D.blob([(100, 112), (150, 98), (220, 96), (270, 106), (286, 132), (276, 170), (230, 176), (160, 176), (112, 170), (94, 142)]), NEG, alto=0.85)
+    D.pieza(clip(D.blob([(86, 118), (130, 120), (150, 150), (138, 184), (100, 184), (84, 150)]), cue), BL, alto=0.5)            # pecho blanco
+    D.pieza(clip(D.blob([(150, 164), (240, 160), (250, 182), (150, 184)]), cue), BL, alto=0.4)                                  # barriga
+    for pts in ([(180, 112), (186, 136)], [(206, 110), (212, 134)], [(232, 112), (238, 136)]):
+        D.pieza(clip(D.linea(pts, 2.4, curva=False), cue), NEG_C, alto=0.04, volumen=0, grad=0, sil=False)                      # pelo
+    # collar azul con su chapita
+    D.pieza(D.linea([(86, 104), (104, 124), (118, 118)], 9), '#4c5a80', alto=0.35, volumen=0)
+    D.pieza(D.elip(100, 130, 6.5, 6.5), '#e0b352', alto=0.5)
+    # cabeza: el negro con la lista blanca y el hocico blanco
+    cab = D.pieza(D.blob([(64, 70), (80, 46), (108, 40), (128, 56), (130, 84), (116, 106), (90, 112), (66, 108), (44, 102), (34, 90), (40, 78)]), NEG, alto=0.9)
+    D.pieza(clip(D.blob([(86, 42), (98, 42), (96, 70), (76, 86), (62, 90), (60, 80), (80, 68)]), cab), BL, alto=0.5)
+    D.pieza(clip(D.blob([(30, 86), (50, 80), (76, 86), (92, 100), (86, 114), (54, 110), (32, 100)]), cab), BL, alto=0.55)
+    D.pieza(D.elip(36, 88, 7, 6), '#2a2428', alto=0.45)                                                                       # trufa
+    D.pieza(D.elip(34, 86, 2.2, 1.6), '#8a7466', alto=0.05, volumen=0, grad=0, sil=False)
+    D.pieza(D.blob([(52, 104), (62, 104), (64, 122), (58, 128), (52, 122)]), '#e88a8a', alto=0.4)                                 # lengua
+    D.pieza(D.linea([(57, 108), (58, 120)], 1.5, curva=False), '#c86a6a', alto=0.03, volumen=0, grad=0, sil=False)
+    D.rasgo(D.linea([(40, 98), (54, 102), (66, 100)], 2.2))
+    # la oreja medio levantada, con la punta doblada
+    D.pieza(D.blob([(100, 50), (112, 22), (124, 20), (128, 34), (124, 58)]), NEG, alto=0.7)
+    D.pieza(D.blob([(112, 24), (124, 20), (132, 30), (124, 34)]), NEG_O, alto=0.5)
+    D.pieza(D.blob([(108, 50), (116, 30), (121, 34), (118, 54)]), '#5a4a52', alto=0.1, volumen=0, grad=0, sil=False)
+    # ojo y mejilla
+    D.pieza(D.elip(78, 66, 5.2, 5.6), '#2b201c', alto=0.2, volumen=0)
+    D.pieza(D.elip(76.4, 64.2, 1.7, 1.7), '#ffffff', alto=0.05, volumen=0, grad=0, sil=False)
+    D.pieza(D.elip(74, 94, 7, 4.5), '#f1a493', alto=0.05, volumen=0, grad=0, sil=False)
+    return D
+
 if __name__ == '__main__':
-    D = pastorcilla() if 'pastorcilla' in sys.argv else pastor_farol() if 'farol' in sys.argv else perro() if 'perro' in sys.argv else pastorcillo()
+    D = pastorcilla_pandereta() if 'pandereta' in sys.argv else perro_pastor() if 'pastor2' in sys.argv else pastorcilla() if 'pastorcilla' in sys.argv else pastor_farol() if 'farol' in sys.argv else perro() if 'perro' in sys.argv else pastorcillo()
     D.imagen(11).save(sys.argv[-1] if len(sys.argv) > 1 and sys.argv[-1].endswith('.png') else 'pastor.png')

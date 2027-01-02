@@ -847,7 +847,7 @@ const FRASES = {
 const vecesDicho = {};
 function bocadillo(n, e) {
   if (!e) return;
-  const clave = /^camello/.test(n) ? 'camello' : n;
+  const clave = /^camello/.test(n) ? 'camello' : /^perro/.test(n) ? 'perro' : n;
   let f = FRASES[clave];
   if (!f) return;
   const i = vecesDicho[clave] = ((vecesDicho[clave] ?? Math.floor(Math.random() * f.length) - 1) + 1) % f.length;   // cada toque, la siguiente

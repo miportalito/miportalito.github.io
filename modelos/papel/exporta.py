@@ -42,6 +42,11 @@ if not solo or 'pastorcillo-farol' in solo:
            [pastor.MANO_FAROL, pastor.LUZ_FAROL])
 if not solo or 'perro' in solo:
     en_dos('perro', pastor.perro(360), 'perro-cola', pastor.perro_cola(360), pastor.CAJA_PERRO, 360, [pastor.BASE_COLA])
+if not solo or 'pastorcilla-pandereta' in solo:
+    en_dos('pastorcilla-pandereta', pastor.pastorcilla_pandereta(500, con_pandereta=False), 'pandereta', pastor.pandereta(500), pastor.CAJA_PANDERETA, 500,
+           [pastor.MANO_PANDERETA])
+if not solo or 'perro-pastor' in solo:
+    en_dos('perro-pastor', pastor.perro_pastor(300), 'perro-pastor-cola', pastor.perro_pastor_cola(300), pastor.CAJA_PERRO2, 300, [pastor.BASE_COLA2])
 if solo and 'estrella' in solo and 'portal' not in solo:
     De, c = portal.estrella(); img = De.imagen(12, recorta=False, pad=16); guarda('estrella', img)
     med['_estrella'] = [round((c[0] * 760 + 16) / img.width, 4), round((c[1] * 420 + 16) / img.height, 4)]
