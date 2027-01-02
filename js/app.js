@@ -1120,6 +1120,7 @@ function preparaSimulador() {
     ['5 ene · Baltasar', '01-05T12:00:00'], ['5 ene, 23:59', '01-05T23:59:30'], ['6 ene · Reyes', '01-06T10:00:00']];
   const caja = document.createElement('div');
   caja.className = 'simulador';
+  document.body.classList.add('con-simulador');
   const horas = [['Amanecer', 8.5], ['Mediodía', 13], ['Atardecer', 18.35], ['Noche', 23]];
   caja.innerHTML = `<button class="sim-abre" aria-expanded="false">Prueba · viajar en el tiempo</button>
     <div class="sim-dias" hidden>${dias.map(([n, f], i) => `<button data-i="${i}">${n}</button>`).join('')}
