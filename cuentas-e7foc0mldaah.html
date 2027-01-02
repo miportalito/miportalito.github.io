@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuentas · Portalito</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f1eee8">
+<link rel="icon" href="icono-32.png" type="image/png" sizes="32x32">
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<style>
+  :root {
+    --fondo: #f1eee8; --tinta: #26242e; --suave: #6e6a76; --linea: #ddd8cf; --superficie: #faf8f4; --campo: #f4f1ec;
+    --boton: #2b2a36; --oro: #b8924f; --portales: #4a78b8; --regalos: #c2544a;
+    --serif: 'Fraunces', Georgia, serif; --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px max(18px, env(safe-area-inset-left)) 60px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+  h1 { font-family: var(--serif); font-weight: 500; font-size: 1.9rem; margin: 0; letter-spacing: -.01em; }
+  h1 i { font-weight: 400; }
+  h2 { font-family: var(--serif); font-weight: 500; font-size: 1.15rem; margin: 0 0 4px; }
+  .sub { color: var(--suave); font-size: .88rem; margin: 0; }
+  .caja { background: var(--superficie); border: 1px solid var(--linea); border-radius: 20px; padding: 18px 20px; }
+  .rejilla { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: 14px; }
+  .dos { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 14px; }
+  .cifra .n { font-family: var(--serif); font-size: 2.5rem; line-height: 1.05; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+  .cifra .et { font-size: .86rem; font-weight: 600; display: flex; align-items: center; gap: 7px; }
+  .cifra .det { font-size: .84rem; color: var(--suave); }
+  .punto { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .lista { list-style: none; margin: 10px 0 0; padding: 0; }
+  .lista li { display: flex; justify-content: space-between; padding: 7px 0; border-top: 1px solid var(--linea); font-size: .92rem; }
+  .lista li:first-child { border-top: 0; }
+  .lista b { font-variant-numeric: tabular-nums; }
+  .grafica { position: relative; margin-top: 10px; }
+  .grafica svg { display: block; width: 100%; height: 150px; overflow: visible; }
+  .grafica .eje { font-size: 11px; fill: var(--suave); font-family: var(--sans); }
+  .tip { position: absolute; pointer-events: none; background: var(--boton); color: #fff; font-size: .8rem; padding: 6px 9px; border-radius: 9px; white-space: nowrap; transform: translate(-50%, -100%); opacity: 0; transition: opacity .12s; }
+  .tip b { font-variant-numeric: tabular-nums; }
+  details { margin-top: 8px; font-size: .84rem; color: var(--suave); }
+  details table { border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  details td, details th { padding: 2px 14px 2px 0; text-align: left; font-weight: 400; }
+  details th { font-weight: 600; color: var(--tinta); }
+  .barra { height: 10px; border-radius: 99px; background: var(--campo); overflow: hidden; margin: 10px 0 6px; border: 1px solid var(--linea); }
+  .barra span { display: block; height: 100%; background: var(--oro); border-radius: 99px; }
+  form.entrar { max-width: 380px; margin: 8vh auto 0; }
+  label { display: block; font-size: .88rem; font-weight: 600; margin-bottom: 6px; }
+  input[type=password] { width: 100%; font: inherit; font-size: 1rem; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--linea); background: #fff; color: var(--tinta); }
+  .casilla { display: flex; gap: 8px; align-items: center; font-size: .86rem; color: var(--suave); margin: 12px 0 16px; font-weight: 400; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 99px; padding: 11px 20px; background: var(--boton); color: #fff; cursor: pointer; }
+  button.suave { background: transparent; color: var(--tinta); border: 1px solid var(--linea); padding: 7px 14px; font-weight: 500; font-size: .86rem; }
+  .error { color: #a3352c; font-size: .88rem; min-height: 1.3em; margin: 10px 0 0; }
+  .pie { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--suave); font-size: .84rem; margin-top: 18px; }
+  .pie a { color: var(--tinta); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><i>Portalito</i> · cuentas</h1>
+    <p class="sub">Solo cifras: ni nombres, ni cartas, ni fotos.</p>
+  </header>
+
+  <form class="entrar caja" id="f-entrar" hidden>
+    <label for="i-clave">Contraseña del panel</label>
+    <input type="password" id="i-clave" autocomplete="current-password" required>
+    <label class="casilla"><input type="checkbox" id="i-recordar"> Recordarla en este dispositivo</label>
+    <button type="submit">Entrar</button>
+    <p class="error" id="t-error" role="alert"></p>
+  </form>
+
+  <section id="panel" hidden>
+    <div class="rejilla">
+      <div class="caja cifra"><div class="et"><span class="punto" style="background:var(--portales)"></span>Portales</div><div class="n" id="n-portales">–</div><div class="det" id="d-portales"></div></div>
+      <div class="caja cifra"><div class="et"><span class="punto" style="background:var(--regalos)"></span>Cartas y cofres</div><div class="n" id="n-regalos">–</div><div class="det" id="d-regalos"></div></div>
+      <div class="caja cifra"><div class="et">Portales con algo dentro</div><div class="n" id="n-con">–</div><div class="det" id="d-con"></div></div>
+      <div class="caja cifra"><div class="et">De media por Portal</div><div class="n" id="n-media">–</div><div class="det" id="d-media"></div></div>
+    </div>
+    <div class="dos">
+      <div class="caja"><h2>Portales nuevos por día</h2><p class="sub">Últimos 30 días, hora de Madrid</p><div class="grafica" id="g-portales"></div></div>
+      <div class="caja"><h2>Cartas y cofres por día</h2><p class="sub">Últimos 30 días, hora de Madrid</p><div class="grafica" id="g-regalos"></div></div>
+    </div>
+    <div class="dos">
+      <div class="caja"><h2>Qué dejan</h2><ul class="lista" id="l-tipos"></ul></div>
+      <div class="caja"><h2>Cuándo se abren</h2><ul class="lista" id="l-abren"></ul></div>
+      <div class="caja"><h2>Espacio</h2><p class="sub">El plan gratis de Supabase da 500 MB</p><div class="barra"><span id="b-espacio"></span></div><div class="det" id="d-espacio"></div></div>
+    </div>
+    <div class="pie">
+      <span id="t-hora"></span>
+      <button class="suave" id="b-actualizar" type="button">Actualizar</button>
+      <button class="suave" id="b-salir" type="button">Salir</button>
+      <span>· Visitas: <a href="https://portalito.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a></span>
+      <span>· <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">Supabase</a></span>
+    </div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script>
+(() => {
+  const CFG = window.PORTALITO_CFG || {}, $ = s => document.querySelector(s);
+  const GUARDA = 'portalito-cuentas';
+  const num = n => Number(n || 0).toLocaleString('es-ES');
+  const fecha = (d, o) => new Date(d).toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid', ...o });
+  let clave = sessionStorage.getItem(GUARDA) || localStorage.getItem(GUARDA) || '';
+
+  async function pide(c) {
+    if (!CFG.supabaseUrl || !CFG.supabaseKey) throw new Error('Falta la configuración de Supabase en config.js');
+    let r;
+    try {
+      r = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/rpc/pt_ver_panel', {
+        method: 'POST', headers: { apikey: CFG.supabaseKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ clave: c })
+      });
+    } catch { throw new Error('No hay conexión con la base de datos. Prueba otra vez en un momento.'); }
+    const j = await r.json().catch(() => null);
+    if (!r.ok) {
+      const m = (j && j.message) || '';
+      if (/pt_ver_panel|function/i.test(m) && r.status === 404) throw new Error('Falta pegar el último supabase.sql en Supabase.');
+      throw new Error(m || 'Algo ha fallado (' + r.status + ')');
+    }
+    return j;
+  }
+
+  function barras(caja, datos, clave, color, nombre) {
+    const W = 600, H = 150, izq = 26, abajo = 20, arriba = 8, n = datos.length;
+    const max = Math.max(1, ...datos.map(d => d[clave]));
+    const paso = (W - izq) / n, ancho = Math.min(24, paso - 2), alto = H - abajo - arriba;
+    const y = v => arriba + alto - v / max * alto;
+    let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${nombre} por día, últimos 30 días">`;
+    for (const v of [0, max]) s += `<line x1="${izq}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--linea)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+    datos.forEach((d, i) => {
+      const v = d[clave], x = izq + i * paso + (paso - ancho) / 2, h = v / max * alto;
+      if (v > 0) {
+        const r = Math.min(4, h), y0 = arriba + alto;
+        s += `<path d="M${x} ${y0}V${y0 - h + r}Q${x} ${y0 - h} ${x + r} ${y0 - h}H${x + ancho - r}Q${x + ancho} ${y0 - h} ${x + ancho} ${y0 - h + r}V${y0}Z" fill="${color}"/>`;
+      }
+      s += `<rect class="hit" data-i="${i}" x="${izq + i * paso}" y="0" width="${paso}" height="${H - abajo}" fill="transparent"/>`;
+    });
+    s += '</svg>';
+    caja.innerHTML = s + `<div class="tip"></div>`;
+    // ejes en HTML (el SVG se estira a lo ancho y deformaría las letras)
+    const eje = document.createElement('div');
+    eje.style.cssText = 'display:flex;justify-content:space-between;font-size:11px;color:var(--suave);margin-top:2px;padding-left:' + (izq / W * 100) + '%';
+    eje.innerHTML = `<span>${fecha(datos[0].dia, { day: 'numeric', month: 'short' })}</span><span>${fecha(datos[n - 1].dia, { day: 'numeric', month: 'short' })}</span>`;
+    caja.appendChild(eje);
+    const topes = document.createElement('div');
+    topes.style.cssText = 'position:absolute;left:0;top:' + (arriba / H * 150 - 7) + 'px;font-size:11px;color:var(--suave)';
+    topes.textContent = num(max);
+    caja.appendChild(topes);
+    const tip = caja.querySelector('.tip'), svg = caja.querySelector('svg');
+    const enseña = e => {
+      const t = e.target.closest('.hit'); if (!t) { tip.style.opacity = 0; return; }
+      const d = datos[+t.dataset.i], r = svg.getBoundingClientRect(), k = r.width / W;
+      tip.innerHTML = `${fecha(d.dia, { weekday: 'short', day: 'numeric', month: 'short' })} · <b>${num(d[clave])}</b>`;
+      tip.style.left = ((+t.getAttribute('x') + paso / 2) * k) + 'px'; tip.style.top = (y(d[clave]) * 150 / H - 6) + 'px'; tip.style.opacity = 1;
+    };
+    svg.addEventListener('pointermove', enseña); svg.addEventListener('pointerdown', enseña);
+    svg.addEventListener('pointerleave', () => tip.style.opacity = 0);
+    const det = document.createElement('details');
+    det.innerHTML = `<summary>Ver como tabla</summary><table><tr><th>Día</th><th>${nombre}</th></tr>${datos.slice().reverse().map(d => `<tr><td>${fecha(d.dia, { weekday: 'short', day: 'numeric', month: 'short' })}</td><td>${num(d[clave])}</td></tr>`).join('')}</table>`;
+    caja.appendChild(det);
+  }
+
+  function pinta(d) {
+    $('#n-portales').textContent = num(d.portales);
+    $('#d-portales').textContent = `+${num(d.portales_hoy)} hoy · +${num(d.portales_7d)} en 7 días`;
+    $('#n-regalos').textContent = num(d.regalos);
+    $('#d-regalos').textContent = `+${num(d.regalos_hoy)} hoy · +${num(d.regalos_7d)} en 7 días`;
+    $('#n-con').textContent = num(d.con_regalos);
+    $('#d-con').textContent = d.portales ? `de ${num(d.portales)} (${Math.round(d.con_regalos / d.portales * 100)} %)` : 'aún no hay Portales';
+    $('#n-media').textContent = d.con_regalos ? (d.regalos / d.con_regalos).toLocaleString('es-ES', { maximumFractionDigits: 1 }) : '0';
+    $('#d-media').textContent = `cartas y cofres en los que tienen algo · el que más: ${num(d.max_por_portal)}`;
+    const t = d.por_tipo || {};
+    $('#l-tipos').innerHTML = [['Cartas en el buzón', t.carta], ['Notas en un cofre', t.texto], ['Dibujos', t.dibujo], ['Fotos', t.foto]]
+      .map(([n, v]) => `<li><span>${n}</span><b>${num(v)}</b></li>`).join('');
+    $('#l-abren').innerHTML = (d.proxima_apertura
+      ? `<li><span>El ${fecha(d.proxima_apertura, { day: 'numeric', month: 'long', year: 'numeric' })}</span><b>${num(d.abren_proxima)}</b></li>` : '')
+      + `<li><span>Ya abiertos</span><b>${num(d.ya_abiertos)}</b></li>`
+      + `<li><span>Se borran solos</span><span>90 días después de abrirse</span></li>`;
+    const pct = Math.min(100, d.base_mb / 500 * 100);
+    $('#b-espacio').style.width = Math.max(1, pct) + '%';
+    $('#d-espacio').textContent = `${num(d.base_mb)} MB usados (${pct.toLocaleString('es-ES', { maximumFractionDigits: 1 })} %) · de ellos, fotos y dibujos: ${num(d.imagenes_mb)} MB`;
+    barras($('#g-portales'), d.por_dia || [], 'portales', 'var(--portales)', 'Portales nuevos');
+    barras($('#g-regalos'), d.por_dia || [], 'regalos', 'var(--regalos)', 'Cartas y cofres');
+    $('#t-hora').textContent = 'Datos de las ' + new Date(d.ahora).toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' });
+  }
+
+  async function carga() {
+    try {
+      const d = await pide(clave);
+      $('#f-entrar').hidden = true; $('#panel').hidden = false; pinta(d);
+    } catch (e) {
+      if (/Contraseña incorrecta/.test(e.message)) { sessionStorage.removeItem(GUARDA); localStorage.removeItem(GUARDA); }
+      $('#panel').hidden = true; $('#f-entrar').hidden = false; $('#t-error').textContent = e.message;
+    }
+  }
+  $('#f-entrar').addEventListener('submit', e => {
+    e.preventDefault();
+    clave = $('#i-clave').value.trim();
+    sessionStorage.setItem(GUARDA, clave);
+    if ($('#i-recordar').checked) localStorage.setItem(GUARDA, clave); else localStorage.removeItem(GUARDA);
+    $('#t-error').textContent = ''; carga();
+  });
+  $('#b-actualizar').addEventListener('click', carga);
+  $('#b-salir').addEventListener('click', () => {
+    sessionStorage.removeItem(GUARDA); localStorage.removeItem(GUARDA); clave = '';
+    $('#panel').hidden = true; $('#f-entrar').hidden = false; $('#i-clave').value = '';
+  });
+  if (clave) carga(); else $('#f-entrar').hidden = false;
+})();
+</script>
+</body>
+</html>

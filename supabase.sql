@@ -247,6 +247,51 @@ $$;
 revoke all on function public.pt_despertar() from public;
 grant execute on function public.pt_despertar() to anon;
 
+-- Panel privado (cifras generales: cuántos Portales, cartas y cofres; nunca nombres ni contenido).
+-- Solo responde con la contraseña del panel. Aquí no hay contraseña ni huella: la huella (bcrypt) se guarda aparte,
+-- en la tabla pt_panel, con una línea que se pega una sola vez en el SQL Editor y que no está en este archivo público.
+create table if not exists public.pt_panel (
+  id int primary key default 1 check (id = 1),
+  huella text not null
+);
+alter table public.pt_panel enable row level security;
+revoke all on public.pt_panel from anon, authenticated;
+
+create or replace function public.pt_ver_panel(clave text)
+returns json language plpgsql volatile security definer set search_path = public, extensions as $$
+declare h text; hoy date := (now() at time zone 'Europe/Madrid')::date;
+  desde_hoy timestamptz := (hoy::timestamp at time zone 'Europe/Madrid');
+begin
+  select huella into h from pt_panel where id = 1;
+  if h is null then raise exception 'El panel aún no tiene contraseña'; end if;
+  if clave is null or length(clave) > 200 or extensions.crypt(clave, h) <> h then raise exception 'Contraseña incorrecta'; end if;
+  return json_build_object(
+    'ahora', now(),
+    'portales', (select count(*) from pt_portales),
+    'portales_hoy', (select count(*) from pt_portales where creado >= desde_hoy),
+    'portales_7d', (select count(*) from pt_portales where creado >= desde_hoy - interval '6 days'),
+    'con_regalos', (select count(distinct portal_id) from pt_regalos),
+    'regalos', (select count(*) from pt_regalos),
+    'regalos_hoy', (select count(*) from pt_regalos where creado >= desde_hoy),
+    'regalos_7d', (select count(*) from pt_regalos where creado >= desde_hoy - interval '6 days'),
+    'por_tipo', (select coalesce(json_object_agg(tipo, n), '{}'::json) from (select tipo, count(*) n from pt_regalos group by tipo) t),
+    'max_por_portal', (select coalesce(max(n), 0) from (select count(*) n from pt_regalos group by portal_id) t),
+    'proxima_apertura', (select min(abre) from pt_portales where abre > now()),
+    'abren_proxima', (select count(*) from pt_portales where abre = (select min(abre) from pt_portales where abre > now())),
+    'ya_abiertos', (select count(*) from pt_portales where abre <= now()),
+    'base_mb', round(pg_database_size(current_database()) / 1048576.0, 1),
+    'imagenes_mb', (select round(coalesce(sum(length(imagen)), 0) / 1048576.0, 1) from pt_regalos),
+    'por_dia', (
+      with dias as (select generate_series((hoy - 29)::timestamp, hoy::timestamp, interval '1 day')::date d),
+      p as (select (creado at time zone 'Europe/Madrid')::date d, count(*) n from pt_portales group by 1),
+      r as (select (creado at time zone 'Europe/Madrid')::date d, count(*) n from pt_regalos group by 1)
+      select json_agg(json_build_object('dia', dias.d, 'portales', coalesce(p.n, 0), 'regalos', coalesce(r.n, 0)) order by dias.d)
+      from dias left join p using (d) left join r using (d))
+  );
+end $$;
+revoke all on function public.pt_ver_panel(text) from public;
+grant execute on function public.pt_ver_panel(text) to anon;
+
 -- Si tu proyecto tiene pg_cron (Database → Extensions), la limpieza corre además cada noche
 do $$
 begin
